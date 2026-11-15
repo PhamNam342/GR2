@@ -1,0 +1,69 @@
+.trip-filters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.trip-search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  width: 280px;
+}
+
+.trip-search-icon {
+  font-size: 14px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.trip-search-input {
+  border: none;
+  outline: none;
+  font-size: 14px;
+  width: 100%;
+  color: #1e293b;
+  background: transparent;
+}
+
+.trip-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.trip-filter-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.trip-filter-tab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  font-size: 13px;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.trip-filter-tab:hover {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.trip-filter-tab-active {
+  background: #3b82f6;
+  color: #fff;
+  border-color: #3b82f6;
+}
+
+.trip-filter-tab-active:hover {
+  background: #2563eb;
+  color: #fff;
+}

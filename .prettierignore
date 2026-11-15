@@ -1,0 +1,7 @@
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+.pnpm-store/
+pnpm-lock.yaml

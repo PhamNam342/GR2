@@ -1,0 +1,111 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 36px;
+  background: #fff;
+  border-bottom: 1px solid #e8eaed;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.topbar-breadcrumb {
+  font-size: 14px;
+}
+
+.topbar-breadcrumb-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.topbar-breadcrumb-trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-breadcrumb-link {
+  color: #64748b;
+  text-decoration: none;
+  font-weight: 400;
+  transition: color 0.15s;
+}
+
+.topbar-breadcrumb-link:hover {
+  color: #1e293b;
+}
+
+.topbar-breadcrumb-sep {
+  color: #94a3b8;
+}
+
+.topbar-breadcrumb-active {
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-notification {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.15s;
+}
+
+.topbar-notification:hover {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.topbar-user:hover {
+  background: #f8fafc;
+}
+
+.topbar-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #dbeafe;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.topbar-username {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.topbar-caret {
+  color: #64748b;
+}

@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { configurationLoaders, validateEnv } from './config/index.js';
+import { DatabaseModule } from './database/database.module.js';
+import { RedisModule } from './common/redis/redis.module.js';
+import { RateLimitModule } from './common/rate-limit/rate-limit.module.js';
+import { RoundStateModule } from './modules/round-state/round-state.module.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { UsersModule } from './modules/users/users.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '../.env', '../../.env'],
+      validate: validateEnv,
+      load: configurationLoaders,
+    }),
+    DatabaseModule,
+    RedisModule,
+    RateLimitModule,
+    RoundStateModule,
+    HealthModule,
+    UsersModule,
+    AuthModule,
+  ],
+})
+export class AppModule {}

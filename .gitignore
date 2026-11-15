@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Biến môi trường bí mật
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# IDE & OS
+.DS_Store
+.idea/
+.vscode/
+
+# Mobile (Expo & Android/iOS keys)
+.expo/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Google Apps Script
+.clasp.json
+
+# Tạm thời
+tmp/
+temp/

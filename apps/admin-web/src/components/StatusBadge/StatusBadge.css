@@ -1,0 +1,24 @@
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.status-badge-running {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.status-badge-planned {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.status-badge-completed {
+  background: #dcfce7;
+  color: #16a34a;
+}

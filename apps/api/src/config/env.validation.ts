@@ -1,0 +1,113 @@
+import { z } from 'zod';
+
+/**
+ * Schema kiểm tra biến môi trường .env (hỗ trợ cả dạng IP/Port/Username/Password và dạng URL)
+ */
+export const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'production', 'test'])
+      .default('development'),
+    API_PORT: z.coerce.number().default(3000),
+
+    // CSDL PostgreSQL theo từng trường (Database_IP hoặc DB_HOST)
+    Database_IP: z.string().optional(),
+    DB_HOST: z.string().optional(),
+    Database_Port: z.coerce.number().optional(),
+    DB_PORT: z.coerce.number().optional(),
+    Database_Database: z.string().optional(),
+    DB_DATABASE: z.string().optional(),
+    DB_NAME: z.string().optional(),
+    Database_Username: z.string().optional(),
+    DB_USERNAME: z.string().optional(),
+    Database_Password: z.string().optional(),
+    DB_PASSWORD: z.string().optional(),
+    DATABASE_URL: z.string().optional(),
+
+    // Redis
+    Redis_IP: z.string().optional(),
+    REDIS_HOST: z.string().optional(),
+    Redis_Port: z.coerce.number().optional(),
+    REDIS_PORT: z.coerce.number().optional(),
+    Redis_Username: z.string().optional(),
+    REDIS_USERNAME: z.string().optional(),
+    Redis_Password: z.string().optional(),
+    REDIS_PASSWORD: z.string().optional(),
+    Redis_URL: z.string().optional(),
+    REDIS_URL: z.string().optional(),
+
+    // MQTT
+    MQTT_URL: z.string().default('mqtt://localhost:1883'),
+    MQTT_WS_URL: z.string().default('ws://localhost:8083/mqtt'),
+    MQTT_USERNAME: z.string().optional().default(''),
+    MQTT_PASSWORD: z.string().optional().default(''),
+
+    // JWT
+    JWT_ACCESS_SECRET: z
+      .string()
+      .default('tour_secret_access_key_change_in_production'),
+    JWT_REFRESH_SECRET: z
+      .string()
+      .default('tour_secret_refresh_key_change_in_production'),
+    JWT_ACCESS_TTL: z.string().default('15m'),
+    JWT_REFRESH_TTL: z.string().default('7d'),
+    JWT_REFRESH_TTL_GUIDE: z.string().optional(),
+    JWT_REFRESH_TTL_ADMIN: z.string().optional(),
+    REFRESH_GRACE_SEC: z.coerce.number().int().positive().optional(),
+    REAUTH_TTL_SEC: z.coerce.number().int().positive().optional(),
+    REFRESH_COOKIE_NAME: z.string().optional(),
+
+    // Rate limit (apps/api/src/common/rate-limit/README.md)
+    RATE_LIMIT_ENABLED: z.enum(['true', 'false']).optional(),
+    RATE_LIMIT_LOGIN_IP_PER_MIN: z.coerce.number().int().positive().optional(),
+    RATE_LIMIT_LOGIN_FAIL_MAX: z.coerce.number().int().positive().optional(),
+    RATE_LIMIT_LOGIN_FAIL_WINDOW_SEC: z.coerce
+      .number()
+      .int()
+      .positive()
+      .optional(),
+    RATE_LIMIT_REFRESH_PER_MIN: z.coerce.number().int().positive().optional(),
+    RATE_LIMIT_API_USER_PER_MIN: z.coerce.number().int().positive().optional(),
+    RATE_LIMIT_API_ANON_PER_MIN: z.coerce.number().int().positive().optional(),
+    RATE_LIMIT_WEBHOOK_PER_MIN: z.coerce.number().int().positive().optional(),
+
+    // Express "trust proxy" (mặc định chỉ tin proxy trong mạng nội bộ như Nginx trong Docker)
+    TRUST_PROXY: z.string().optional(),
+
+    // Sheets
+    SHEETS_WEBHOOK_SECRET: z.string().optional().default(''),
+    APPS_SCRIPT_WEBAPP_URL: z.string().optional().default(''),
+  })
+  .passthrough() // Cho phép các biến phụ khác nếu có
+  .superRefine((env, ctx) => {
+    // Không cho chạy production với secret mặc định công khai trong mã nguồn
+    if (env.NODE_ENV !== 'production') return;
+    for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'] as const) {
+      if (env[key].includes('change_in_production')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `${key} đang dùng giá trị mặc định, hãy đặt giá trị ngẫu nhiên khi chạy production`,
+        });
+      }
+    }
+  });
+
+export type EnvConfig = z.infer<typeof envSchema>;
+
+export function validateEnv(
+  config: Record<string, unknown>,
+): Record<string, unknown> {
+  const result = envSchema.safeParse(config);
+
+  if (!result.success) {
+    const errors = result.error.format();
+    console.error('❌ [Config Error] Lỗi biến môi trường trong file .env:');
+    console.error(JSON.stringify(errors, null, 2));
+    throw new Error(
+      'Biến môi trường không hợp lệ. Vui lòng kiểm tra file .env',
+    );
+  }
+
+  return result.data as Record<string, unknown>;
+}

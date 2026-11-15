@@ -1,0 +1,22 @@
+/**
+ * Biến môi trường cho integration test. Đặt trước khi import AppModule/config.
+ * Có thể ghi đè từ dòng lệnh, ví dụ: REDIS_URL_TEST=redis://:matkhau@localhost:6379/15
+ */
+process.env.NODE_ENV = 'test';
+process.env.REDIS_URL =
+  process.env.REDIS_URL_TEST || 'redis://localhost:6379/15';
+process.env.Redis_URL = process.env.REDIS_URL;
+
+process.env.JWT_ACCESS_SECRET = 'test_access_secret';
+process.env.JWT_REFRESH_SECRET = 'test_refresh_secret';
+process.env.JWT_ACCESS_TTL = '15m';
+process.env.JWT_REFRESH_TTL_GUIDE = '7d';
+process.env.JWT_REFRESH_TTL_ADMIN = '12h';
+
+// Rút ngắn để test chạy nhanh
+process.env.REFRESH_GRACE_SEC = '1';
+process.env.REAUTH_TTL_SEC = '1';
+
+process.env.RATE_LIMIT_ENABLED = 'true';
+process.env.RATE_LIMIT_LOGIN_IP_PER_MIN = '10';
+process.env.RATE_LIMIT_LOGIN_FAIL_MAX = '5';
