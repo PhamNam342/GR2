@@ -1,12 +1,13 @@
-import { AttendanceStatus, EventResult, EventSource } from './enums';
+import { AttendanceStatus, EventResult, EventSource, EventType } from './enums';
 
 export interface AttendanceCommand {
   eventId: string; // UUID v4 do Client sinh (dùng làm Idempotency key chống trùng lặp)
   roundId: string; // UUID của Round đang mở
   tripPassengerId: string; // UUID của hành khách trong chuyến
-  type: 'ATTENDANCE_MARKED' | 'ASSIGNMENT_CHANGED';
+  type: EventType;
   baseVersion: number; // Version dữ liệu mà Client đang nhìn thấy (dùng để phát hiện CONFLICT)
   newAttendanceStatus?: AttendanceStatus;
+  excuseReason?: string; // Lý do khi newAttendanceStatus = EXCUSED
   newAssignedTripBusId?: string;
   newActualTripBusId?: string | null;
   isOffline: boolean; // Đánh dấu lệnh phát sinh trong lúc mất mạng

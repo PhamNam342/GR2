@@ -1,7 +1,7 @@
 import { Module, Logger } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { CreateRolesAndUsers1730930000000 } from './migrations/1730930000000-CreateRolesAndUsers.js';
+import { MIGRATIONS } from './migrations/index.js';
 
 @Module({
   imports: [
@@ -31,7 +31,7 @@ import { CreateRolesAndUsers1730930000000 } from './migrations/1730930000000-Cre
           database,
           autoLoadEntities: true,
           synchronize: false, // Quản lý cấu trúc bảng hoàn toàn qua migration
-          migrations: [CreateRolesAndUsers1730930000000],
+          migrations: MIGRATIONS,
           migrationsTableName: 'migrations',
           migrationsRun: true, // Tự động áp dụng các migration mới khi app khởi động
           logging,

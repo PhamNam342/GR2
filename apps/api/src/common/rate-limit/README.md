@@ -206,6 +206,8 @@ Chọn **fail-open** cho rate limit: nếu không gọi được Redis thì cho 
 
 Ngoại lệ: `login:fail` có thể chọn fail-closed nếu muốn chặt hơn với Admin.
 
+Vì fail-open nên lỗi cấu hình Redis chỉ hiện thành **cảnh báo** trong log, ví dụ `Rate limit login:ip bị bỏ qua do lỗi Redis: NOPERM No permissions to access a key`. Gặp cảnh báo này nghĩa là rate limit **đang không hoạt động**. `NOPERM` do ACL của Redis dùng chung giới hạn vùng khóa: đặt `Redis_Key_Prefix` đúng vùng được cấp (xem `modules/auth/README.md` mục 8).
+
 ---
 
 ## 10. Cấu trúc file
@@ -226,13 +228,14 @@ packages/shared/src/redis-keys.ts   # + RateLimitKeys.bucket(policy, subject)
 
 Đã gắn:
 
-| Route                    | Decorator                                                     |
-| ------------------------ | ------------------------------------------------------------- |
-| `POST /api/auth/login`   | `@RateLimit('login:ip')` (+ `login:fail` trong `AuthService`) |
-| `POST /api/auth/refresh` | `@RateLimit('refresh')`                                       |
-| `POST /api/auth/reauth`  | mặc định `api:user` (+ `login:fail` trong `AuthService`)      |
-| `HealthController`       | `@SkipRateLimit()`                                            |
-| Mọi route khác           | mặc định `api:user` / `api:anon`                              |
+| Route                           | Decorator                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `POST /api/auth/login`          | `@RateLimit('login:ip')` (+ `login:fail` trong `AuthService`)                                   |
+| `POST /api/auth/refresh`        | `@RateLimit('refresh')`                                                                         |
+| `POST /api/auth/reauth`         | mặc định `api:user` (+ `login:fail` trong `AuthService`)                                        |
+| `HealthController`              | `@SkipRateLimit()`                                                                              |
+| `POST /api/trips/sheet-preview` | `@RateLimit('sheet:preview')` – 10 lần/phút/Admin, vì mỗi lần là một lượt gọi Google Sheets API |
+| Mọi route khác                  | mặc định `api:user` / `api:anon`                                                                |
 
 `POST /sheets/webhook` chưa có; khi tạo thì gắn `@RateLimit('webhook')` (guard đếm theo `body.tripId`).
 
@@ -248,6 +251,7 @@ packages/shared/src/redis-keys.ts   # + RateLimitKeys.bucket(policy, subject)
 | `RATE_LIMIT_API_USER_PER_MIN`      | `120`                              |                                                              |
 | `RATE_LIMIT_API_ANON_PER_MIN`      | `60`                               |                                                              |
 | `RATE_LIMIT_WEBHOOK_PER_MIN`       | `30`                               |                                                              |
+| `RATE_LIMIT_SHEET_PREVIEW_PER_MIN` | `10`                               |                                                              |
 | `TRUST_PROXY`                      | `loopback, linklocal, uniquelocal` | Xem mục 7                                                    |
 
 ---

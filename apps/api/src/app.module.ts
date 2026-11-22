@@ -8,6 +8,8 @@ import { RoundStateModule } from './modules/round-state/round-state.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { SheetsModule } from './modules/sheets/sheets.module.js';
+import { TripsModule } from './modules/trips/trips.module.js';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ import { AuthModule } from './modules/auth/auth.module.js';
     HealthModule,
     UsersModule,
     AuthModule,
+    SheetsModule,
+    TripsModule,
   ],
 })
 export class AppModule {}

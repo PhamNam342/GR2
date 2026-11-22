@@ -30,6 +30,11 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     );
 
     const retryStrategy = (times: number) => Math.min(times * 100, maxDelay);
+    // ioredis tự thêm tiền tố vào mọi khóa, kể cả KEYS[] của script Lua
+    const keyPrefix = this.configService.get<string>('redis.keyPrefix');
+    if (keyPrefix) {
+      this.logger.log(`Dùng tiền tố khóa Redis: "${keyPrefix}"`);
+    }
 
     if (url) {
       // Che giấu mật khẩu khi in log
@@ -38,6 +43,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       this.client = new Redis(url, {
         maxRetriesPerRequest: maxRetries,
         retryStrategy,
+        keyPrefix,
       });
     } else {
       this.logger.log(`Connecting to Redis at ${host}:${port}...`);
@@ -48,6 +54,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         password: password || undefined,
         maxRetriesPerRequest: maxRetries,
         retryStrategy,
+        keyPrefix,
       });
     }
 
@@ -101,6 +108,15 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       return this.client.set(key, value, 'EX', ttlSeconds);
     }
     return this.client.set(key, value);
+  }
+
+  /** SET NX EX – true nếu đặt được (khóa chưa tồn tại) */
+  async setIfAbsent(
+    key: string,
+    value: string,
+    ttlSeconds: number,
+  ): Promise<boolean> {
+    return (await this.client.set(key, value, 'EX', ttlSeconds, 'NX')) === 'OK';
   }
 
   async del(key: string): Promise<number> {

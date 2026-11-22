@@ -2,7 +2,13 @@ import { registerAs } from '@nestjs/config';
 import { parsePositiveInt } from '../common/utils/duration.util.js';
 
 export type RateLimitPolicyName =
-  'login:ip' | 'login:fail' | 'refresh' | 'api:user' | 'api:anon' | 'webhook';
+  | 'login:ip'
+  | 'login:fail'
+  | 'refresh'
+  | 'api:user'
+  | 'api:anon'
+  | 'webhook'
+  | 'sheet:preview';
 
 export interface RateLimitPolicy {
   limit: number;
@@ -34,6 +40,11 @@ export default registerAs('rateLimit', () => {
     },
     webhook: {
       limit: parsePositiveInt(env.RATE_LIMIT_WEBHOOK_PER_MIN, 30),
+      windowSec: 60,
+    },
+    // Mỗi lần preview là một lượt gọi Google Sheets API (có hạn mức)
+    'sheet:preview': {
+      limit: parsePositiveInt(env.RATE_LIMIT_SHEET_PREVIEW_PER_MIN, 10),
       windowSec: 60,
     },
   };

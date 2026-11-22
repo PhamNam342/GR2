@@ -1,0 +1,766 @@
+/*
+ * Design system v2 cho Admin Web – khớp Figma "Design system v2 · Production"
+ * (token màu, bóng Elevation, Button / Chip / Field / Card / Table / Stepper).
+ * Chỉ áp dụng trong .admin-layout để không ảnh hưởng trang Landing.
+ */
+.admin-layout {
+  --c-brand: #316bee;
+  --c-brand-hover: #2559d6;
+  --c-brand-subtle: #eaf1ff;
+  --c-brand-muted: #d6e4ff;
+  --c-text: #182230;
+  --c-text-2: #667085;
+  --c-text-3: #475467;
+  --c-text-disabled: #98a2b3;
+  --c-on-brand: #fff;
+  --c-page: #f5f7fb;
+  --c-card: #fff;
+  --c-subtle: #f9fafc;
+  --c-border: #e3e8f0;
+  --c-border-strong: #d0d5dd;
+  --c-success: #067647;
+  --c-success-bg: #ecfdf3;
+  --c-success-solid: #079455;
+  --c-success-border: #abefc6;
+  --c-warning: #b54708;
+  --c-warning-bg: #fffaeb;
+  --c-warning-solid: #dc6803;
+  --c-warning-border: #fedf89;
+  --c-danger: #b42318;
+  --c-danger-bg: #fef3f2;
+  --c-danger-solid: #d92d20;
+  --c-danger-border: #fda29b;
+  --c-info: #175cd3;
+  --c-info-bg: #eff8ff;
+  --c-info-border: #b2ddff;
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-xl: 0 20px 24px -4px rgba(16, 24, 40, 0.1), 0 8px 8px -4px rgba(16, 24, 40, 0.04);
+  --ring: 0 0 0 4px rgba(49, 107, 238, 0.24);
+  --r-control: 8px;
+  --r-card: 12px;
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-layout *,
+.admin-layout *::before,
+.admin-layout *::after {
+  box-sizing: border-box;
+}
+
+.admin-layout h1,
+.admin-layout h2,
+.admin-layout h3,
+.admin-layout p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--c-text-2);
+}
+
+.spin {
+  animation: ui-spin 0.9s linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Page ---------- */
+.ui-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+}
+
+.ui-page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.ui-page-head-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ui-page-title {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.ui-page-sub {
+  color: var(--c-text-2);
+}
+
+/* ---------- Button ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-control);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--c-brand);
+  color: var(--c-on-brand);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--c-brand-hover);
+}
+
+.btn-primary:disabled {
+  background: var(--c-brand-muted);
+  box-shadow: none;
+}
+
+.btn-secondary,
+.btn-outline {
+  background: var(--c-card);
+  border-color: var(--c-border-strong);
+  color: var(--c-text);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-outline:hover:not(:disabled) {
+  background: var(--c-subtle);
+}
+
+.btn-secondary:disabled,
+.btn-outline:disabled {
+  color: var(--c-text-disabled);
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--c-brand);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--c-brand-subtle);
+}
+
+.btn-ghost:disabled {
+  color: var(--c-text-disabled);
+}
+
+.btn-danger {
+  background: var(--c-danger-solid);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--c-danger);
+}
+
+.btn-sm,
+.btn-small {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.btn-lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+.btn-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--c-text-2);
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--c-subtle);
+  color: var(--c-danger);
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--c-brand);
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Chip ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f2f4f7;
+  color: var(--c-text-3);
+}
+
+.chip-info {
+  background: var(--c-info-bg);
+  color: var(--c-info);
+}
+
+.chip-success {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.chip-warning {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+
+.chip-danger {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+
+.chip-brand {
+  background: var(--c-brand-subtle);
+  color: var(--c-brand);
+}
+
+/* ---------- Card ---------- */
+.ui-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-xs);
+}
+
+.ui-card-flush {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.ui-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ui-card-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-card-title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.ui-card-sub {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--c-text-2);
+}
+
+.ui-icon-box {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--c-subtle);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-3);
+}
+
+.ui-icon-box-sm {
+  width: 36px;
+  height: 36px;
+  border: 0;
+}
+
+/* ---------- Field ---------- */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--c-text-3);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-control);
+  background: var(--c-card);
+  color: var(--c-text);
+  font: inherit;
+  font-size: 14px;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.form-textarea {
+  height: auto;
+  min-height: 120px;
+  padding: 10px 12px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--c-text-disabled);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--c-brand);
+  box-shadow: var(--ring);
+}
+
+.form-input:read-only {
+  background: var(--c-subtle);
+  color: var(--c-text-2);
+}
+
+.form-input.is-error,
+.form-select.is-error {
+  border-color: var(--c-danger-border);
+}
+
+.form-input.is-error:focus,
+.form-select.is-error:focus {
+  box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.16);
+}
+
+.form-help {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-text-2);
+}
+
+.form-error {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--c-danger);
+}
+
+.form-select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.form-select.is-empty {
+  color: var(--c-text-disabled);
+}
+
+/* Ô nhập gọn trong bảng */
+.cell-input {
+  height: 34px;
+  padding: 0 10px;
+  box-shadow: none;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--c-brand);
+  cursor: pointer;
+}
+
+/* ---------- Table ---------- */
+.ui-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-control);
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ui-table th {
+  padding: 10px 16px;
+  background: var(--c-subtle);
+  border-bottom: 1px solid var(--c-border);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--c-text-2);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ui-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--c-border);
+  vertical-align: middle;
+}
+
+.ui-table-compact td {
+  padding: 6px 10px;
+}
+
+.ui-table-compact th {
+  padding: 8px 10px;
+}
+
+.ui-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-table tr.row-muted td {
+  color: var(--c-text-disabled);
+}
+
+.ui-table tr.row-error td {
+  background: var(--c-danger-bg);
+}
+
+.ui-table tr.row-warning td {
+  background: var(--c-warning-bg);
+}
+
+.ui-strong {
+  font-weight: 600;
+}
+
+/* ---------- Person ---------- */
+.ui-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--c-brand-subtle);
+  color: var(--c-brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ui-avatar-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+/* ---------- Notice ---------- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--c-border);
+  background: var(--c-subtle);
+  color: var(--c-text-3);
+}
+
+.notice > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.notice-info {
+  background: var(--c-info-bg);
+  border-color: var(--c-info-border);
+  color: var(--c-info);
+}
+
+.notice-success {
+  background: var(--c-success-bg);
+  border-color: var(--c-success-border);
+  color: var(--c-success);
+}
+
+.notice-warning {
+  background: var(--c-warning-bg);
+  border-color: var(--c-warning-border);
+  color: var(--c-warning);
+}
+
+.notice-error {
+  background: var(--c-danger-bg);
+  border-color: var(--c-danger-border);
+  color: var(--c-danger);
+}
+
+.notice-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ---------- Stat ---------- */
+.ui-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.ui-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-xs);
+}
+
+.ui-stat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-text-2);
+}
+
+.ui-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.ui-stat-value {
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 700;
+}
+
+.ui-stat-caption {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.ui-stat-compact {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.ui-stat-compact .ui-stat-value {
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.tone-neutral {
+  background: var(--c-subtle);
+  color: var(--c-text-2);
+}
+
+.tone-brand {
+  background: var(--c-brand-subtle);
+  color: var(--c-brand);
+}
+
+.tone-success {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.tone-warning {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+
+.tone-danger {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+
+/* ---------- Segmented ---------- */
+.ui-segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f2f4f7;
+}
+
+.ui-segmented button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ui-segmented button[aria-pressed='true'] {
+  background: var(--c-card);
+  color: var(--c-text);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---------- Empty / skeleton ---------- */
+.ui-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.ui-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--c-subtle);
+  color: var(--c-text-2);
+}
+
+.ui-empty-title {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.ui-skeleton {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #eef1f6 25%, #f6f8fb 50%, #eef1f6 75%);
+  background-size: 200% 100%;
+  animation: ui-shimmer 1.2s infinite;
+}
+
+@keyframes ui-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Sticky footer của trang dạng wizard ---------- */
+.wizard-footer {
+  position: sticky;
+  bottom: -48px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px -36px -48px;
+  padding: 16px 36px;
+  background: var(--c-card);
+  border-top: 1px solid var(--c-border);
+}
+
+.wizard-footer-spacer {
+  flex: 1;
+}
+
+.wizard-footer-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-danger);
+}
+
+.admin-layout .text-success {
+  color: var(--c-success);
+}
+
+.admin-layout .text-warning {
+  color: var(--c-warning);
+}
+
+.admin-layout .text-danger {
+  color: var(--c-danger);
+}

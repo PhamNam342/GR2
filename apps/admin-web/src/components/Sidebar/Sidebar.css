@@ -2,7 +2,7 @@
   width: 230px;
   height: 100vh;
   background: #fff;
-  border-right: 1px solid #e8eaed;
+  border-right: 1px solid #e3e8f0;
   display: flex;
   flex-direction: column;
   padding: 20px 0;
@@ -16,7 +16,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 20px 20px;
-  border-bottom: 1px solid #e8eaed;
+  border-bottom: 1px solid #e3e8f0;
 }
 
 .sidebar-brand-icon {
@@ -26,7 +26,7 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: #2563eb;
+  background: #316bee;
   color: #fff;
   flex-shrink: 0;
 }
@@ -39,12 +39,12 @@
 
 .sidebar-brand-text strong {
   font-size: 14px;
-  color: #1e293b;
+  color: #182230;
 }
 
 .sidebar-brand-text small {
   font-size: 12px;
-  color: #94a3b8;
+  color: #98a2b3;
 }
 
 .sidebar-nav {
@@ -57,7 +57,7 @@
 .sidebar-section-label {
   font-size: 11px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #98a2b3;
   letter-spacing: 0.04em;
   padding: 8px 20px 6px;
   margin: 0;
@@ -76,9 +76,11 @@
   padding: 9px 12px;
   border-radius: 8px;
   font-size: 14px;
-  color: #475569;
+  color: #475467;
   text-decoration: none;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
   cursor: pointer;
   width: 100%;
   border: none;
@@ -90,18 +92,18 @@
 }
 
 .sidebar-link:hover {
-  background: #f8fafc;
-  color: #1e293b;
+  background: #f5f7fb;
+  color: #182230;
 }
 
 .sidebar-link-active {
-  background: #eff6ff !important;
-  color: #2563eb !important;
+  background: #eef4ff !important;
+  color: #316bee !important;
   font-weight: 600;
 }
 
 .sidebar-link-active .sidebar-link-icon {
-  color: #2563eb;
+  color: #316bee;
 }
 
 .sidebar-link-icon {
@@ -111,7 +113,7 @@
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  color: #64748b;
+  color: #667085;
 }
 
 .sidebar-logout {

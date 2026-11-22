@@ -5,7 +5,13 @@ import './TopBar.css';
 export default function TopBar() {
   const { pathname } = useLocation();
 
-  const isCreateTrip = pathname === '/trips/create';
+  const isCreateTrip = pathname.startsWith('/trips/create');
+  const createTripStep: Record<string, string> = {
+    '/trips/create/sheet': 'Xác nhận dữ liệu từ Sheet',
+    '/trips/create/manual': 'Nhập thủ công',
+    '/trips/create/review': 'Xem lại và tạo',
+  };
+  const subStep = createTripStep[pathname];
 
   return (
     <header className="topbar">
@@ -16,7 +22,17 @@ export default function TopBar() {
               Trips
             </Link>
             <ChevronRight size={14} className="topbar-breadcrumb-sep" />
-            <span className="topbar-breadcrumb-active">Tạo Trip</span>
+            {subStep ? (
+              <>
+                <Link to="/trips/create" className="topbar-breadcrumb-link">
+                  Tạo Trip
+                </Link>
+                <ChevronRight size={14} className="topbar-breadcrumb-sep" />
+                <span className="topbar-breadcrumb-active">{subStep}</span>
+              </>
+            ) : (
+              <span className="topbar-breadcrumb-active">Tạo Trip</span>
+            )}
           </div>
         ) : (
           <span className="topbar-breadcrumb-title">

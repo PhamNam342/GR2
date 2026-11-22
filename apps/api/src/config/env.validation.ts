@@ -35,6 +35,8 @@ export const envSchema = z
     REDIS_PASSWORD: z.string().optional(),
     Redis_URL: z.string().optional(),
     REDIS_URL: z.string().optional(),
+    Redis_Key_Prefix: z.string().optional(),
+    REDIS_KEY_PREFIX: z.string().optional(),
 
     // MQTT
     MQTT_URL: z.string().default('mqtt://localhost:1883'),
@@ -70,13 +72,26 @@ export const envSchema = z
     RATE_LIMIT_API_USER_PER_MIN: z.coerce.number().int().positive().optional(),
     RATE_LIMIT_API_ANON_PER_MIN: z.coerce.number().int().positive().optional(),
     RATE_LIMIT_WEBHOOK_PER_MIN: z.coerce.number().int().positive().optional(),
+    RATE_LIMIT_SHEET_PREVIEW_PER_MIN: z.coerce
+      .number()
+      .int()
+      .positive()
+      .optional(),
 
     // Express "trust proxy" (mặc định chỉ tin proxy trong mạng nội bộ như Nginx trong Docker)
     TRUST_PROXY: z.string().optional(),
 
+    // Google service account đọc Sheet (modules/sheets/README.md mục 3)
+    GOOGLE_SA_EMAIL: z.string().optional(),
+    GOOGLE_SA_PRIVATE_KEY: z.string().optional(),
+    GOOGLE_SHEETS_FOLDER_ID: z.string().optional(),
+    SHEETS_READ_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
+
     // Sheets
     SHEETS_WEBHOOK_SECRET: z.string().optional().default(''),
     APPS_SCRIPT_WEBAPP_URL: z.string().optional().default(''),
+    // Khóa ký HMAC khi API gọi Apps Script (tạo Sheet cho Trip nhập thủ công), ≥ 32 ký tự
+    APPS_SCRIPT_SECRET: z.string().optional().default(''),
   })
   .passthrough() // Cho phép các biến phụ khác nếu có
   .superRefine((env, ctx) => {

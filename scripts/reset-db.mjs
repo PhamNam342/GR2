@@ -64,45 +64,35 @@ async function resetDatabase() {
       console.log(`   - Đã xóa bảng: ${t.tablename}`);
     }
 
+    // 3. Xóa các kiểu ENUM (trip_status, attendance_status…) – DROP TABLE không xóa kiểu,
+    //    để lại thì migration CreateEnums báo "type already exists"
+    const types = await client.query(`
+      SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+      WHERE n.nspname = 'public' AND t.typtype = 'e';
+    `);
+    for (const t of types.rows) {
+      await client.query(`DROP TYPE IF EXISTS public."${t.typname}" CASCADE;`);
+      console.log(`   - Đã xóa kiểu: ${t.typname}`);
+    }
+
     console.log('\n✨ Đã dọn dẹp sạch toàn bộ database cũ!');
 
-    // 3. Đảm bảo extension UUID được kích hoạt
-    await client.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp";`);
-    await client.query(`CREATE EXTENSION IF NOT EXISTS "pgcrypto";`);
-    console.log('🛠️  Đã kích hoạt extension "uuid-ossp" & "pgcrypto".');
+    // 4. Tạo lại toàn bộ bảng bằng CHÍNH các migration (không viết DDL tay ở đây để khỏi lệch)
+    console.log('\n🏗️  Đang chạy migration (apps/api/dist – cần build trước)...');
+    let AppDataSource;
+    try {
+      ({ AppDataSource } = await import('../apps/api/dist/database/data-source.js'));
+    } catch {
+      throw new Error('Chưa build API. Chạy: pnpm --filter @tour/api build');
+    }
+    AppDataSource.setOptions({ logging: false });
+    await AppDataSource.initialize();
+    const ran = await AppDataSource.runMigrations();
+    await AppDataSource.destroy();
+    for (const m of ran) console.log(`   ✅ ${m.name}`);
 
-    // 4. Tạo bảng `roles` mới theo đúng sơ đồ ERD
-    console.log('\n🏗️  Đang tạo bảng "roles" mới...');
-    await client.query(`
-      CREATE TABLE public.roles (
-        role_id SMALLINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-        code VARCHAR(20) NOT NULL UNIQUE
-      );
-    `);
-    console.log('   ✅ Đã tạo bảng "roles" (role_id: smallint PK, code: varchar(20) UK).');
-
-    // 5. Tạo bảng `users` mới theo đúng sơ đồ ERD
-    console.log('🏗️  Đang tạo bảng "users" mới...');
-    await client.query(`
-      CREATE TABLE public.users (
-        user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        email VARCHAR(255) NOT NULL UNIQUE,
-        password_hash VARCHAR(255) NOT NULL,
-        full_name VARCHAR(100) NOT NULL,
-        role_id SMALLINT NOT NULL REFERENCES public.roles(role_id) ON DELETE RESTRICT,
-        is_active BOOLEAN NOT NULL DEFAULT TRUE
-      );
-    `);
-    console.log('   ✅ Đã tạo bảng "users" (user_id: uuid PK, email: varchar(255) UK, password_hash, full_name, role_id FK, is_active).');
-
-    // 6. Nạp dữ liệu mẫu ban đầu (Seed data)
+    // 5. Nạp dữ liệu mẫu ban đầu (roles đã được migration CreateRolesAndUsers tạo)
     console.log('\n🌱 Đang nạp dữ liệu khởi tạo (Seed data)...');
-
-    // Seed roles
-    await client.query(`
-      INSERT INTO public.roles (code) VALUES ('ADMIN'), ('GUIDE');
-    `);
-    console.log('   ✅ Đã tạo 2 vai trò: ADMIN (role_id: 1), GUIDE (role_id: 2).');
 
     // Lấy roleId của ADMIN
     const adminRoleRes = await client.query(`SELECT role_id FROM public.roles WHERE code = 'ADMIN'`);
@@ -137,7 +127,7 @@ async function resetDatabase() {
     console.log(`      - Mật khẩu: 123456`);
     console.log(`      - User ID: ${guideRes.rows[0].user_id}`);
 
-    // 7. Tổng kết kiểm tra lại
+    // 6. Tổng kết kiểm tra lại
     console.log('\n🎉 HOÀN TẤT KHỞI TẠO DATABASE MỚI!');
     const verifyTables = await client.query(`
       SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name;

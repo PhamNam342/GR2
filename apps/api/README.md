@@ -167,8 +167,9 @@ pnpm migration:run
 pnpm migration:revert
 # (hoặc trong thư mục apps/api: pnpm run migration:revert)
 
-# 4. Reset toàn bộ database sạch sẽ và tạo lại theo schema mới kèm seed data
-node scripts/reset-db.mjs
+# 4. Reset toàn bộ database (xóa bảng + kiểu ENUM), chạy lại toàn bộ migration, seed Admin/Guide
+#    Script dùng migration đã build nên phải build API trước
+pnpm --filter @tour/api build && node scripts/reset-db.mjs
 ```
 
 ### 🔹 Quy trình tạo và áp dụng một Migration mới

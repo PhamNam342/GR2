@@ -27,12 +27,21 @@ export default registerAs('redis', () => {
 
   const url = (process.env.Redis_URL || process.env.REDIS_URL || '').trim();
 
+  // Tiền tố cho MỌI khóa (ví dụ "nampq:"). Cần khi Redis dùng chung có ACL chỉ cho phép
+  // một vùng khóa, nếu không sẽ gặp lỗi "NOPERM No permissions to access a key".
+  const keyPrefix = (
+    process.env.Redis_Key_Prefix ||
+    process.env.REDIS_KEY_PREFIX ||
+    ''
+  ).trim();
+
   return {
     host,
     port,
     username: username || undefined,
     password: password || undefined,
     url: url || undefined,
+    keyPrefix: keyPrefix || undefined,
     maxRetriesPerRequest: 3,
     retryDelayMaxMs: 3000,
   };

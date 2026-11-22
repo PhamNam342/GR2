@@ -5,6 +5,10 @@ import LoginPage from './pages/LoginPage';
 import AdminLayout from './components/AdminLayout/AdminLayout';
 import TripsPage from './pages/TripsPage';
 import CreateTripPage from './pages/CreateTripPage';
+import SheetConfirmPage from './pages/SheetConfirmPage';
+import ReviewTripPage from './pages/ReviewTripPage';
+import ManualEntryPage from './pages/ManualEntryPage';
+import { CreateTripWizardProvider } from './features/create-trip/CreateTripWizardProvider';
 
 const buses = [
   { id: 'BUS01', guide: 'Nguyễn Hà', progress: 82 },
@@ -449,7 +453,13 @@ function App() {
         {/* Admin routes with sidebar + topbar layout */}
         <Route element={<AdminLayout />}>
           <Route path="/trips" element={<TripsPage />} />
-          <Route path="/trips/create" element={<CreateTripPage />} />
+          {/* Tạo Trip: 3 bước dùng chung dữ liệu wizard, chưa ghi DB tới bước cuối */}
+          <Route path="/trips/create" element={<CreateTripWizardProvider />}>
+            <Route index element={<CreateTripPage />} />
+            <Route path="sheet" element={<SheetConfirmPage />} />
+            <Route path="manual" element={<ManualEntryPage />} />
+            <Route path="review" element={<ReviewTripPage />} />
+          </Route>
         </Route>
         <Route path="*" element={<LandingPage />} />
       </Routes>

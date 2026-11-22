@@ -181,7 +181,7 @@ appendfsync everysec
 pnpm install
 docker compose -f infra/docker-compose.yml up -d
 cp .env.example .env                       # rồi chỉnh giá trị
-pnpm --filter api migration:run            # tạo 14 bảng (T014)
+pnpm --filter api migration:run            # tạo 10 bảng (docs/database.md)
 pnpm --filter api seed                     # dữ liệu mẫu
 pnpm --filter api dev                      # API tại http://localhost:3000
 pnpm --filter admin-web dev                # Admin Web
@@ -415,7 +415,7 @@ Lưu ý:
 | 1      | Tạo repo, `pnpm-workspace.yaml`, lint, `README`   | T011      |
 | 2      | `docker compose up` PostgreSQL, Redis (AOF), EMQX | T012      |
 | 3      | Khung NestJS, `config`, `health`, logging         | T013      |
-| 4      | Migration 14 bảng, seed Admin và Guide mẫu        | T014      |
+| 4      | Migration 10 bảng, seed Admin và Guide mẫu        | T014      |
 | 5      | `auth` (JWT) và `RBAC`                            | T015      |
 | 6      | CI: lint, test, build                             | T016      |
 | 7      | `nginx` và chạy thử 2 bản API                     | T017      |

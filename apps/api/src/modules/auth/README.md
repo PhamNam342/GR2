@@ -364,13 +364,14 @@ Phía Mobile (cấu hình app, không phải `.env` của API): `APP_LOCK_AFTER_
 
 ## 8. Các trường hợp cần lưu ý
 
-| Tình huống                   | Cách xử lý                                                                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Redis không kết nối được     | `/auth/refresh` và `JwtAuthGuard` trả 503. `/health/ready` đã kiểm tra Redis nên Nginx ngừng gửi request tới bản đó. Điểm danh cũng cần Redis nên không có lý do "bỏ qua kiểm tra"   |
-| Guide offline lâu hơn 7 ngày | Refresh token hết hạn → đăng nhập lại. Outbox SQLite vẫn giữ lệnh, gửi sau khi đăng nhập                                                                                             |
-| Kết nối MQTT                 | Nếu EMQX tự xác thực JWT thì blacklist trong Redis **không** ngắt kết nối MQTT đang mở. Khi thu hồi, gọi REST API của EMQX để ngắt client của User đó (làm ở GĐ4, module `realtime`) |
-| Secret mặc định              | `env.validation.ts` từ chối khởi động khi `NODE_ENV=production` mà `JWT_*_SECRET` vẫn là giá trị mẫu `..._change_in_production`                                                      |
-| Token cấp trước khi nâng cấp | Không có `jti`/`sid` → 401 một lần, app tự chuyển sang đăng nhập lại                                                                                                                 |
+| Tình huống                                  | Cách xử lý                                                                                                                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Redis không kết nối được                    | `/auth/refresh` và `JwtAuthGuard` trả 503. `/health/ready` đã kiểm tra Redis nên Nginx ngừng gửi request tới bản đó. Điểm danh cũng cần Redis nên không có lý do "bỏ qua kiểm tra"                                                               |
+| Guide offline lâu hơn 7 ngày                | Refresh token hết hạn → đăng nhập lại. Outbox SQLite vẫn giữ lệnh, gửi sau khi đăng nhập                                                                                                                                                         |
+| Kết nối MQTT                                | Nếu EMQX tự xác thực JWT thì blacklist trong Redis **không** ngắt kết nối MQTT đang mở. Khi thu hồi, gọi REST API của EMQX để ngắt client của User đó (làm ở GĐ4, module `realtime`)                                                             |
+| Secret mặc định                             | `env.validation.ts` từ chối khởi động khi `NODE_ENV=production` mà `JWT_*_SECRET` vẫn là giá trị mẫu `..._change_in_production`                                                                                                                  |
+| Token cấp trước khi nâng cấp                | Không có `jti`/`sid` → 401 một lần, app tự chuyển sang đăng nhập lại                                                                                                                                                                             |
+| Lỗi `NOPERM No permissions to access a key` | Redis dùng chung có ACL chỉ cho phép một vùng khóa (ví dụ `~phamquangnam*`). Đặt `Redis_Key_Prefix=phamquangnam:` trong `.env`; ioredis tự thêm tiền tố vào mọi khóa, kể cả `KEYS[]` của script Lua. Hash tag `{userId}` vẫn giữ nguyên tác dụng |
 
 ---
 

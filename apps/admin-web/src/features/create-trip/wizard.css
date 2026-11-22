@@ -1,0 +1,795 @@
+/* Các trang Tạo Trip (Figma: Admin / Tạo Trip / 1 · 2a · 2b · 3) */
+
+/* ---------- Stepper ---------- */
+.create-trip-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stepper-line {
+  width: 64px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--c-border);
+}
+
+.stepper-line-done {
+  background: var(--c-success-solid);
+}
+
+.stepper-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper-circle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--c-card);
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-text-2);
+}
+
+.stepper-step-active .stepper-circle {
+  background: var(--c-brand);
+  border-color: var(--c-brand);
+  color: #fff;
+}
+
+.stepper-step-done .stepper-circle {
+  background: var(--c-success-solid);
+  border-color: var(--c-success-solid);
+  color: #fff;
+}
+
+.stepper-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.stepper-kicker {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--c-text-2);
+}
+
+.stepper-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.stepper-step-inactive .stepper-label {
+  color: var(--c-text-2);
+}
+
+/* ---------- Bước 1 ---------- */
+.trip-info-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.error-summary {
+  font-weight: 600;
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.method-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-card);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.method-card:hover {
+  border-color: var(--c-border-strong);
+}
+
+.method-card-selected,
+.method-card-selected:hover {
+  border: 2px solid var(--c-brand);
+  padding: 19px;
+  background: var(--c-brand-subtle);
+}
+
+.method-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.method-radio {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-border-strong);
+  background: var(--c-card);
+}
+
+.method-card-selected .method-radio {
+  border: 6px solid var(--c-brand);
+}
+
+.method-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--c-subtle);
+  color: var(--c-text-2);
+}
+
+.method-card-selected .method-icon {
+  background: var(--c-card);
+  color: var(--c-brand);
+}
+
+.method-card-title {
+  font-weight: 600;
+}
+
+.method-card-desc {
+  color: var(--c-text-2);
+}
+
+.method-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--c-subtle);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--c-text-3);
+}
+
+.method-card-selected .method-note {
+  background: var(--c-card);
+}
+
+.sheet-share-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--c-text-2);
+}
+
+.sheet-share-email {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  font-size: 12px;
+  color: var(--c-text);
+}
+
+/* ---------- Bước 2a ---------- */
+.source-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.source-icon {
+  background: var(--c-success-bg);
+  border: 0;
+  color: var(--c-success);
+}
+
+.source-title {
+  font-weight: 600;
+}
+
+.source-meta {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.source-meta a {
+  color: inherit;
+}
+
+.issue-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+
+.issue-row-error {
+  background: var(--c-danger-bg);
+  border-color: var(--c-danger-border);
+  color: var(--c-danger);
+}
+
+.issue-row-warning {
+  background: var(--c-warning-bg);
+  border-color: var(--c-warning-border);
+  color: var(--c-warning);
+}
+
+.issue-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.issue-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.issue-row-desc {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.issue-list-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sheet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sheet-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-text-2);
+  cursor: pointer;
+}
+
+.sheet-tab:hover {
+  background: var(--c-subtle);
+}
+
+.sheet-tab-active,
+.sheet-tab-active:hover {
+  background: var(--c-brand-subtle);
+  color: var(--c-brand);
+}
+
+.sheet-tab-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sheet-tab-badge-error {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+
+.only-issues-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--c-text-3);
+  cursor: pointer;
+}
+
+.sheet-grid-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+}
+
+.sheet-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sheet-grid th,
+.sheet-grid td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sheet-grid-letters th {
+  padding: 4px 12px;
+  background: #f2f4f7;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-text-disabled);
+  text-align: center;
+}
+
+.sheet-grid-header th {
+  background: var(--c-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--c-text-2);
+}
+
+.sheet-grid-rownum {
+  width: 52px;
+  color: var(--c-text-disabled);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-grid tr.row-error td {
+  background: var(--c-danger-bg);
+}
+
+.sheet-grid tr.row-warning td {
+  background: var(--c-warning-bg);
+}
+
+.sheet-grid tr.row-highlight td {
+  box-shadow:
+    inset 0 2px 0 var(--c-brand),
+    inset 0 -2px 0 var(--c-brand);
+}
+
+.sheet-grid td.cell-error {
+  color: var(--c-danger);
+  font-weight: 600;
+}
+
+.sheet-grid td.cell-warning {
+  color: var(--c-warning);
+  font-weight: 600;
+}
+
+.sheet-grid-empty {
+  padding: 32px !important;
+  text-align: center !important;
+  color: var(--c-text-2);
+}
+
+.sheet-grid-more {
+  margin: 12px 16px;
+}
+
+.bool-true {
+  color: var(--c-success);
+  font-weight: 600;
+}
+
+.bool-false {
+  color: var(--c-text-disabled);
+  font-weight: 600;
+}
+
+.account-chip {
+  display: inline-flex;
+  height: 22px;
+  padding: 0 8px;
+  align-items: center;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-style: normal;
+  background: #f2f4f7;
+  color: var(--c-text-3);
+}
+
+.account-existing {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.account-will_create {
+  background: var(--c-info-bg);
+  color: var(--c-info);
+}
+
+.account-inactive {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+
+.account-admin {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+
+/* ---------- Bước 2b – Nhập thủ công ---------- */
+.step-head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-dot {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--c-brand);
+  color: #fff;
+}
+
+.step-dot-done {
+  background: var(--c-success-solid);
+}
+
+.step-dot-locked {
+  background: var(--c-subtle);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-disabled);
+}
+
+.step-card-locked {
+  background: var(--c-subtle);
+  box-shadow: none;
+  padding: 20px;
+}
+
+.step-card-locked .ui-card-title {
+  color: var(--c-text-disabled);
+}
+
+.empty-dashed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border: 1px dashed var(--c-border-strong);
+  border-radius: 10px;
+  background: var(--c-subtle);
+  text-align: center;
+}
+
+.empty-dashed .ui-empty-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--c-card);
+}
+
+.guide-matrix td {
+  min-width: 200px;
+}
+
+.guide-matrix td:first-child,
+.guide-matrix th:first-child {
+  min-width: 100px;
+  width: 100px;
+}
+
+.select-conflict {
+  border-color: var(--c-danger-border) !important;
+  background-color: var(--c-danger-bg);
+}
+
+.add-guide-form {
+  display: grid;
+  grid-template-columns: 1.4fr 1.2fr 1fr auto auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--c-subtle);
+  border: 1px solid var(--c-border);
+}
+
+.guide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  background: var(--c-card);
+  font-size: 13px;
+}
+
+.paste-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--c-subtle);
+  border: 1px solid var(--c-border);
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.local-issues {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.local-issues li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.local-issues .is-error {
+  color: var(--c-danger);
+}
+
+.local-issues .is-warning {
+  color: var(--c-warning);
+}
+
+/* ---------- Bước 3 – Xem lại ---------- */
+.review-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.review-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-right {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.kv {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kv-label {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.kv-value {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pill-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--c-subtle);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.check-dot {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.source-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--c-subtle);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--c-text-3);
+}
+
+.temp-password {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--c-subtle);
+  border: 1px solid var(--c-border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.result-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.result-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+@media (max-width: 1100px) {
+  .review-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .review-right {
+    position: static;
+  }
+
+  .trip-info-grid,
+  .kv-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .method-grid,
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .add-guide-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.check-dot.is-ok {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+
+.check-dot.is-warning {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+
+.check-dot.is-error {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+
+.check-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.issue-row-link {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.issue-row-link:hover {
+  filter: brightness(0.98);
+}
+
+.issue-row-link:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.review-card-head-actions {
+  display: flex;
+  gap: 8px;
+}

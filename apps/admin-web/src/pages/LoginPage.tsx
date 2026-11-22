@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../login.css';
+import { setAccessToken } from '../lib/api';
 
 type LoginFeedback = { tone: 'error' | 'success'; message: string } | null;
 
@@ -88,7 +89,10 @@ function LoginPage() {
         body: JSON.stringify({ email, password, remember }),
       });
 
-      const result = (await response.json().catch(() => null)) as { message?: string } | null;
+      const result = (await response.json().catch(() => null)) as {
+        message?: string;
+        accessToken?: string;
+      } | null;
       if (response.status === 401) {
         setInvalidPassword(true);
         setFeedback({
@@ -101,8 +105,11 @@ function LoginPage() {
           message: result?.message || 'Chưa thể đăng nhập lúc này. Vui lòng thử lại sau.',
         });
       } else {
+        // Access token giữ trong bộ nhớ; refresh token nằm trong cookie HttpOnly (Admin)
+        setAccessToken(result?.accessToken ?? null);
         setFeedback({ tone: 'success', message: 'Đăng nhập thành công.' });
-        navigate('/trips');
+        const next = new URLSearchParams(window.location.search).get('next');
+        navigate(next && next.startsWith('/') ? next : '/trips');
       }
     } catch {
       setFeedback({ tone: 'error', message: 'Không thể kết nối đến máy chủ. Vui lòng thử lại.' });

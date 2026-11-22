@@ -44,6 +44,14 @@ export const AuthKeys = {
 };
 
 /**
+ * Khóa Redis cho module trips (apps/api/src/modules/trips/README.md mục 4).
+ */
+export const TripKeys = {
+  // String + TTL: kết quả của request "Tạo Trip" theo Idempotency-Key ("PENDING" hoặc tripId)
+  createIdempotency: (userId: string, key: string) => `trip:create:{${userId}}:${key}`,
+};
+
+/**
  * Khóa Redis cho rate limit (xem apps/api/src/common/rate-limit/README.md).
  */
 export const RateLimitKeys = {

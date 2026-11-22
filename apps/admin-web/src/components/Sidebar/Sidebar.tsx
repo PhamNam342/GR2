@@ -1,6 +1,7 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Bus, MapPin, Users, UserCheck, SlidersHorizontal, LogOut } from 'lucide-react';
 import './Sidebar.css';
+import { apiFetch, setAccessToken } from '../../lib/api';
 
 const navItems = [
   { label: 'Trips', icon: MapPin, path: '/trips' },
@@ -15,8 +16,10 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  function handleLogout() {
-    // TODO: clear token / call logout API
+  async function handleLogout() {
+    // Thu hồi phiên phía server (blacklist access token, xóa cookie refresh)
+    await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setAccessToken(null);
     navigate('/login');
   }
 

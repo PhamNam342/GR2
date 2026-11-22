@@ -1,12 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { RedisKeys } from '@tour/shared';
+import { RedisKeys, type AttendanceStatus } from '@tour/shared';
 import { RedisService } from '../../common/redis/redis.service.js';
 
 export interface PassengerState {
   tripPassengerId: string;
-  assignedTripBusId: string;
+  /** NULL chỉ khi EXCUSED (docs/database.md mục 4.8) */
+  assignedTripBusId: string | null;
   actualTripBusId: string | null;
-  status: 'UNMARKED' | 'PRESENT' | 'ABSENT';
+  status: AttendanceStatus;
+  /** Lý do khi EXCUSED */
+  excuseReason?: string | null;
   version: number;
 }
 

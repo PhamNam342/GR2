@@ -1,5 +1,6 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -31,6 +32,16 @@ export class User {
 
   @Column({ type: 'boolean', default: true, name: 'is_active' })
   isActive!: boolean;
+
+  @Column({ type: 'varchar', length: 20, nullable: true, name: 'phone' })
+  phone!: string | null;
+
+  /** TRUE khi tài khoản được tạo tự động (Guide từ Sheet) – bắt đổi mật khẩu lần đầu */
+  @Column({ type: 'boolean', default: false, name: 'must_change_password' })
+  mustChangePassword!: boolean;
+
+  @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
+  createdAt!: Date;
 
   @ManyToOne('Role', (role: Role) => role.users, {
     onDelete: 'RESTRICT',

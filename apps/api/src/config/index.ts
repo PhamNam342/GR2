@@ -5,6 +5,7 @@ import mqttConfig from './mqtt.config.js';
 import jwtConfig from './jwt.config.js';
 import sheetsConfig from './sheets.config.js';
 import rateLimitConfig from './rate-limit.config.js';
+import googleConfig from './google.config.js';
 
 export {
   appConfig,
@@ -14,6 +15,7 @@ export {
   jwtConfig,
   sheetsConfig,
   rateLimitConfig,
+  googleConfig,
 };
 
 export const configurationLoaders = [
@@ -24,6 +26,7 @@ export const configurationLoaders = [
   jwtConfig,
   sheetsConfig,
   rateLimitConfig,
+  googleConfig,
 ];
 
 export * from './env.validation.js';

@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from '../Sidebar/Sidebar';
 import TopBar from '../TopBar/TopBar';
 import './AdminLayout.css';
+import '../../styles/admin-ui.css';
 
 export default function AdminLayout() {
   return (

@@ -25,7 +25,8 @@
     "migration:run": "nest build && node ../../scripts/migration-run.mjs",
     "migration:revert": "nest build && node ../../scripts/migration-revert.mjs",
     "dev": "nest start --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "sheet:preview": "nest build && node dist/scripts/sheet-preview.cli.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

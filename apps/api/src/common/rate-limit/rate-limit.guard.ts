@@ -88,18 +88,27 @@ export class RateLimitGuard implements CanActivate {
         };
       }
 
+      case 'sheet:preview': {
+        // Route đã yêu cầu đăng nhập: đếm theo userId, chưa đăng nhập thì theo IP
+        const sub = await this.bearerSubject(req);
+        return { policy: explicit, subject: sub ? `user:${sub}` : ip };
+      }
+
       default: {
         // api:user nếu có access token hợp lệ, ngược lại api:anon theo IP
-        const [type, token] = req.headers.authorization?.split(' ') ?? [];
-        const sub =
-          type === 'Bearer'
-            ? await this.verifyClaim(token, 'jwt.accessSecret', 'sub')
-            : undefined;
+        const sub = await this.bearerSubject(req);
         return sub
           ? { policy: 'api:user', subject: `user:${sub}` }
           : { policy: 'api:anon', subject: ip };
       }
     }
+  }
+
+  private async bearerSubject(req: Request): Promise<string | undefined> {
+    const [type, token] = req.headers.authorization?.split(' ') ?? [];
+    return type === 'Bearer'
+      ? this.verifyClaim(token, 'jwt.accessSecret', 'sub')
+      : undefined;
   }
 
   private async verifyClaim(

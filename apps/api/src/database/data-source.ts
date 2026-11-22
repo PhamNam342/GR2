@@ -3,9 +3,8 @@ import { DataSource } from 'typeorm';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Role } from './entities/role.entity.js';
-import { User } from './entities/user.entity.js';
-import { CreateRolesAndUsers1730930000000 } from './migrations/1730930000000-CreateRolesAndUsers.js';
+import { ENTITIES } from './entities/index.js';
+import { MIGRATIONS } from './migrations/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,8 +47,8 @@ export const AppDataSource = new DataSource({
   database,
   username,
   password,
-  entities: [Role, User],
-  migrations: [CreateRolesAndUsers1730930000000],
+  entities: ENTITIES,
+  migrations: MIGRATIONS,
   migrationsTableName: 'migrations', // Bảng lưu lịch sử các phiên bản migration
   synchronize: false, // TẮT tự động sync để quản lý chặt chẽ qua migration
   logging: true,

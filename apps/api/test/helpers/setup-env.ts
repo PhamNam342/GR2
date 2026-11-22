@@ -20,3 +20,6 @@ process.env.REAUTH_TTL_SEC = '1';
 process.env.RATE_LIMIT_ENABLED = 'true';
 process.env.RATE_LIMIT_LOGIN_IP_PER_MIN = '10';
 process.env.RATE_LIMIT_LOGIN_FAIL_MAX = '5';
+
+// Google service account giả (test thay fetch, không gọi Google thật)
+process.env.GOOGLE_SA_EMAIL = 'tour-sheet-reader@test.iam.gserviceaccount.com';
