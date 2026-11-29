@@ -1,5 +1,44 @@
 # 📱 Mobile Guide App – Tour Guide Attendance (@tour/mobile)
 
+## Chạy app (Expo SDK 58, Expo Router)
+
+```bash
+pnpm install                 # ở thư mục gốc repo
+pnpm dev:infra               # PostgreSQL, Redis, EMQX
+pnpm dev:api                 # API :3000
+pnpm dev:mobile              # = expo start trong apps/mobile
+```
+
+- Quét QR bằng **Expo Go** (SDK 58) trên điện thoại **cùng Wi-Fi** với máy tính. App tự gọi API `http://<IP máy tính>:3000` và MQTT `ws://<IP máy tính>:8083/mqtt`; đổi địa chỉ bằng `apps/mobile/.env` (xem `.env.example`).
+- Đăng nhập bằng tài khoản Guide được tạo khi tạo Trip (mật khẩu tạm Admin gửi).
+- Expo Go trên store chưa hỗ trợ SDK 58 → chạy bản dev build: `npx expo run:android` / `npx expo run:ios` trong `apps/mobile`.
+- macOS chặn cổng? Cho phép Node nhận kết nối trong _System Settings → Network → Firewall_.
+
+### Cấu trúc
+
+| Đường dẫn                     | Vai trò                                                              |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `src/app/_layout.tsx`         | Stack + chặn màn khi chưa đăng nhập (`Stack.Protected`)              |
+| `src/app/sign-in.tsx`         | Đăng nhập                                                            |
+| `src/app/index.tsx`           | Chuyến của tôi (`GET /api/me/trips`), nút vào nhanh Round đang mở    |
+| `src/app/trip/[tripId].tsx`   | Các Round, xe mình phụ trách, Guide các xe                           |
+| `src/app/round/[roundId].tsx` | **Bảng điểm danh**                                                   |
+| `src/lib/auth.tsx`            | Phiên đăng nhập (SecureStore), tự làm mới access token               |
+| `src/lib/realtime.ts`         | Một kết nối MQTT qua WebSocket, gửi lệnh kèm token (user property)   |
+| `src/lib/use-round.ts`        | Snapshot + Event realtime + outbox offline của một Round             |
+| `src/lib/attendance-logic.ts` | Logic thuần: áp lệnh chờ lên trạng thái, nhận Event, phát hiện bỏ lỡ |
+
+### Bảng điểm danh
+
+- Mặc định lọc **xe mình phụ trách** trong Round; chip để xem xe khác hoặc tất cả.
+- **Chạm ô tick**: Có mặt ↔ Chưa điểm danh (ghi luôn xe thực tế = xe mình). Khách xếp xe khác → hỏi xác nhận "đón lên xe của bạn".
+- **Nhấn giữ dòng**: Có mặt · Vắng · Không tham gia (kèm lý do) · Đặt lại · Chuyển sang xe mình · Gọi điện.
+- **Mất mạng**: thao tác vẫn ghi ngay trên máy (dòng hiện "Chờ gửi", thanh trên cùng đếm số thao tác chờ), tự gửi khi kết nối lại. Server bỏ qua lệnh trùng nên gửi lại an toàn.
+- Người khác sửa cùng khách trước (CONFLICT) → app lấy trạng thái mới nhất và báo.
+- Round chưa mở / đã đóng → chỉ xem.
+
+---
+
 Ứng dụng di động dành cho **Hướng dẫn viên (Tour Guide)**, được xây dựng bằng **React Native (Expo)** và **TypeScript**. Ứng dụng hỗ trợ cơ chế **Offline-first**, kết nối MQTT thời gian thực để điểm danh mượt mà ngay cả khi tour di chuyển qua vùng sóng 4G chập chờn.
 
 ---

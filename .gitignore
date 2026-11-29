@@ -38,3 +38,6 @@ web-build/
 # Tạm thời
 tmp/
 temp/
+
+# Redis ghi file dump khi chạy local
+dump.rdb

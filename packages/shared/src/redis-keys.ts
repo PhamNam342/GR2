@@ -13,6 +13,18 @@ export const RedisKeys = {
 
   // Distributed Lock khi đóng Round (chỉ cho phép 1 bản API thực hiện đóng Round)
   lock: (roundId: string) => `round:{${roundId}}:lock`,
+
+  // Hash: { tripId, status: OPENED | CLOSING } – Lua chỉ nhận lệnh khi status = OPENED
+  meta: (roundId: string) => `round:{${roundId}}:meta`,
+
+  // Set: trip_bus_id hợp lệ của Trip – kiểm tra lệnh đổi xe
+  buses: (roundId: string) => `round:{${roundId}}:buses`,
+};
+
+/** Khóa Redis cho việc chạy định kỳ (chỉ một bản API chạy mỗi lượt) */
+export const SchedulerKeys = {
+  // String + TTL ≈ chu kỳ: lượt kiểm tra Round cần tự mở
+  roundTick: () => 'scheduler:round-open',
 };
 
 /**

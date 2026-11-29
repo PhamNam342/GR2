@@ -1,0 +1,253 @@
+/* Chi tiết Trip – Figma "Admin / Trip / Chi tiết" (token ở styles/admin-ui.css) */
+
+.td-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.td-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--c-page);
+  color: var(--c-text-2);
+  border: 1px solid var(--c-border);
+}
+
+.td-live-online {
+  color: var(--c-success);
+  background: var(--c-success-bg);
+  border-color: transparent;
+}
+
+.td-live-offline {
+  color: var(--c-danger);
+  background: var(--c-danger-bg);
+  border-color: transparent;
+}
+
+.td-rounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.td-round {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.td-round:hover {
+  border-color: #c7d4f5;
+}
+
+.td-round:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+.td-round.is-selected {
+  border-color: var(--c-brand);
+  box-shadow: 0 0 0 3px rgba(49, 107, 238, 0.12);
+}
+
+.td-round.is-opened {
+  background: linear-gradient(180deg, #f2fbf5 0%, #fff 60%);
+}
+
+.td-round-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.td-round-no {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.td-round-title {
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.td-round-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+
+.td-round-actions {
+  margin-top: 6px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.td-round-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+
+.td-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.td-progress {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--c-border);
+  overflow: hidden;
+}
+
+.td-progress-present {
+  background: var(--c-success);
+  transition: width 0.3s;
+}
+
+.td-progress-absent {
+  background: var(--c-danger);
+  transition: width 0.3s;
+}
+
+.td-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.td-status-select {
+  width: 200px;
+}
+
+.td-search {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+
+.td-search svg {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+
+.td-search .form-input {
+  padding-left: 36px;
+}
+
+.td-guide-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 12px;
+  font-size: 14px;
+  color: var(--c-text-2);
+}
+
+.td-wrong-bus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-warning);
+}
+
+.td-reason {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+@keyframes td-flash {
+  from {
+    background: #fff6d6;
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.td-row-flash td {
+  animation: td-flash 1.6s ease-out;
+}
+
+.td-row-link {
+  cursor: pointer;
+}
+
+.td-row-link:hover td {
+  background: #f8faff;
+}
+
+.td-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 24, 40, 0.45);
+  padding: 16px;
+}
+
+.td-modal {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 48px -12px rgba(16, 24, 40, 0.25);
+}
+
+.td-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .td-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.td-phone {
+  color: var(--c-text);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.td-phone:hover {
+  color: var(--c-brand);
+  text-decoration: underline;
+}

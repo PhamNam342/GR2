@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import { RedisService } from '../../common/redis/redis.service.js';
 import type { Response } from 'express';
 import { SkipRateLimit } from '../../common/rate-limit/rate-limit.decorator.js';
+import { MqttService } from '../realtime/mqtt.service.js';
 
 @SkipRateLimit()
 @Controller('health')
@@ -11,6 +12,7 @@ export class HealthController {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly redisService: RedisService,
+    private readonly mqtt: MqttService,
   ) {}
 
   @Get('live')
@@ -41,7 +43,15 @@ export class HealthController {
       redisStatus = 'DOWN';
     }
 
-    const isReady = postgresStatus === 'UP' && redisStatus === 'UP';
+    // MQTT: lệnh điểm danh đi qua broker – mất kết nối thì bản API này chưa sẵn sàng
+    const mqttStatus = !this.mqtt.enabled
+      ? 'DISABLED'
+      : this.mqtt.connected
+        ? 'UP'
+        : 'DOWN';
+
+    const isReady =
+      postgresStatus === 'UP' && redisStatus === 'UP' && mqttStatus !== 'DOWN';
 
     if (!isReady) {
       res.status(HttpStatus.SERVICE_UNAVAILABLE);
@@ -53,6 +63,7 @@ export class HealthController {
       services: {
         postgres: postgresStatus,
         redis: redisStatus,
+        mqtt: mqttStatus,
       },
     };
   }

@@ -10,6 +10,8 @@ import { UsersModule } from './modules/users/users.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SheetsModule } from './modules/sheets/sheets.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
+import { RealtimeModule } from './modules/realtime/realtime.module.js';
+import { RoundsModule } from './modules/rounds/rounds.module.js';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { TripsModule } from './modules/trips/trips.module.js';
     AuthModule,
     SheetsModule,
     TripsModule,
+    RealtimeModule,
+    RoundsModule,
   ],
 })
 export class AppModule {}

@@ -8,6 +8,7 @@ import CreateTripPage from './pages/CreateTripPage';
 import SheetConfirmPage from './pages/SheetConfirmPage';
 import ReviewTripPage from './pages/ReviewTripPage';
 import ManualEntryPage from './pages/ManualEntryPage';
+import TripDetailPage from './pages/TripDetailPage';
 import { CreateTripWizardProvider } from './features/create-trip/CreateTripWizardProvider';
 
 const buses = [
@@ -460,6 +461,7 @@ function App() {
             <Route path="manual" element={<ManualEntryPage />} />
             <Route path="review" element={<ReviewTripPage />} />
           </Route>
+          <Route path="/trips/:tripId" element={<TripDetailPage />} />
         </Route>
         <Route path="*" element={<LandingPage />} />
       </Routes>

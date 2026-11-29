@@ -11,13 +11,17 @@ import { configurationLoaders } from '../../src/config/index.js';
 import { AuthModule } from '../../src/modules/auth/auth.module.js';
 import { TripsModule } from '../../src/modules/trips/trips.module.js';
 import { UsersModule } from '../../src/modules/users/users.module.js';
+import { RealtimeModule } from '../../src/modules/realtime/realtime.module.js';
+import { RoundsModule } from '../../src/modules/rounds/rounds.module.js';
 import { PG_TEST_URL } from './postgres.js';
 
 /**
  * Ứng dụng thật (Auth + Users + Trips) trên PostgreSQL test + Redis test.
  * Schema do resetTestDatabase() tạo trước (migration), app không tự chạy migration.
  */
-export async function createTripsTestApp(): Promise<{
+export async function createTripsTestApp(
+  options: { rounds?: boolean } = {},
+): Promise<{
   app: INestApplication;
   redis: RedisService;
 }> {
@@ -40,6 +44,8 @@ export async function createTripsTestApp(): Promise<{
       UsersModule,
       AuthModule,
       TripsModule,
+      // Mở / đóng Round + MQTT – chỉ khi test cần (cần broker MQTT)
+      ...(options.rounds ? [RealtimeModule, RoundsModule] : []),
     ],
   }).compile();
 

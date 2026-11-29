@@ -22,7 +22,8 @@
     "test": "pnpm build:shared && pnpm -r --if-present run test",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
-    "check:redis": "node scripts/check-redis-acl.mjs"
+    "check:redis": "node scripts/check-redis-acl.mjs",
+    "check:mqtt": "node scripts/check-mqtt.mjs"
   },
   "devDependencies": {
     "prettier": "^3.9.10"

@@ -11,6 +11,11 @@ export default defineConfig({
         target: 'http://localhost:3000',
         changeOrigin: true,
       },
+      // MQTT qua WebSocket (EMQX :8083/mqtt) – cùng đường dẫn với Nginx khi triển khai
+      '/mqtt': {
+        target: 'ws://localhost:8083',
+        ws: true,
+      },
     },
   },
 });

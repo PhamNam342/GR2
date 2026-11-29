@@ -18,6 +18,7 @@ import { Chip, EmptyState, Notice, PageHeader, StatCard, type Tone } from '../co
 import { ApiError } from '../lib/api';
 import { listTrips } from '../features/trips-list/api';
 import '../features/create-trip/wizard.css';
+import '../features/trip-detail/trip-detail.css';
 
 type Filter = 'ALL' | TripListStatus;
 
@@ -137,7 +138,7 @@ export default function TripsPage() {
           tone="success"
           label="Đang chạy"
           value={counts?.IN_PROGRESS ?? '–'}
-          caption="Có Round đang mở hoặc đang trong thời gian Trip"
+          caption="Đã mở Round đầu tiên, chưa đóng hết Round"
         />
         <StatCard
           icon={CalendarClock}
@@ -257,7 +258,15 @@ export default function TripsPage() {
                   <SkeletonRows />
                 ) : (
                   items.map(t => (
-                    <tr key={t.tripId}>
+                    <tr
+                      key={t.tripId}
+                      className={t.status === 'DRAFT' ? '' : 'td-row-link'}
+                      tabIndex={t.status === 'DRAFT' ? undefined : 0}
+                      onClick={() => t.status !== 'DRAFT' && navigate(`/trips/${t.tripId}`)}
+                      onKeyDown={e =>
+                        e.key === 'Enter' && t.status !== 'DRAFT' && navigate(`/trips/${t.tripId}`)
+                      }
+                    >
                       <td>
                         <div className="ui-strong">{t.name}</div>
                         <div className="muted">{t.code ?? 'Chưa có mã'}</div>

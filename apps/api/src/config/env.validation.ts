@@ -39,6 +39,7 @@ export const envSchema = z
     REDIS_KEY_PREFIX: z.string().optional(),
 
     // MQTT
+    MQTT_ENABLED: z.enum(['true', 'false']).optional(),
     MQTT_URL: z.string().default('mqtt://localhost:1883'),
     MQTT_WS_URL: z.string().default('ws://localhost:8083/mqtt'),
     MQTT_USERNAME: z.string().optional().default(''),
@@ -61,6 +62,13 @@ export const envSchema = z
 
     // Rate limit (apps/api/src/common/rate-limit/README.md)
     RATE_LIMIT_ENABLED: z.enum(['true', 'false']).optional(),
+
+    // Round: tự mở đúng giờ, trạng thái điểm danh trong Redis
+    ROUND_SCHEDULER_ENABLED: z.enum(['true', 'false']).optional(),
+    ROUND_SCHEDULER_INTERVAL_MS: z.coerce.number().int().min(1000).optional(),
+    ROUND_AUTO_OPEN_GRACE_MIN: z.coerce.number().int().positive().optional(),
+    ROUND_STATE_TTL_SEC: z.coerce.number().int().min(3600).optional(),
+    ROUND_CLOSE_LOCK_MS: z.coerce.number().int().min(5000).optional(),
     RATE_LIMIT_LOGIN_IP_PER_MIN: z.coerce.number().int().positive().optional(),
     RATE_LIMIT_LOGIN_FAIL_MAX: z.coerce.number().int().positive().optional(),
     RATE_LIMIT_LOGIN_FAIL_WINDOW_SEC: z.coerce

@@ -23,3 +23,7 @@ process.env.RATE_LIMIT_LOGIN_FAIL_MAX = '5';
 
 // Google service account giả (test thay fetch, không gọi Google thật)
 process.env.GOOGLE_SA_EMAIL = 'tour-sheet-reader@test.iam.gserviceaccount.com';
+
+// MQTT broker thật cho test điểm danh (rounds.int-spec.ts); lịch tự mở Round chạy tay trong test
+process.env.MQTT_URL = process.env.MQTT_URL_TEST || 'mqtt://localhost:1883';
+process.env.ROUND_SCHEDULER_ENABLED = 'false';

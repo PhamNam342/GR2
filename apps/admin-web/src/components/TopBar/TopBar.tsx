@@ -12,6 +12,7 @@ export default function TopBar() {
     '/trips/create/review': 'Xem lại và tạo',
   };
   const subStep = createTripStep[pathname];
+  const isTripDetail = !isCreateTrip && /^\/trips\/[^/]+$/.test(pathname);
 
   return (
     <header className="topbar">
@@ -33,6 +34,14 @@ export default function TopBar() {
             ) : (
               <span className="topbar-breadcrumb-active">Tạo Trip</span>
             )}
+          </div>
+        ) : isTripDetail ? (
+          <div className="topbar-breadcrumb-trail">
+            <Link to="/trips" className="topbar-breadcrumb-link">
+              Trips
+            </Link>
+            <ChevronRight size={14} className="topbar-breadcrumb-sep" />
+            <span className="topbar-breadcrumb-active">Chi tiết Trip</span>
           </div>
         ) : (
           <span className="topbar-breadcrumb-title">
