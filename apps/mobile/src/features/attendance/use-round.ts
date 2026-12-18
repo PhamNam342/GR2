@@ -9,7 +9,7 @@ import {
   type RoundSnapshotResponse,
   type RoundStatusMessage,
 } from '@tour/shared';
-import { api, currentUser } from './auth';
+import { api, currentUser } from '../../lib/api';
 import {
   REJECT_REASON,
   applyEvent,
@@ -18,8 +18,8 @@ import {
   type RoundData,
   type ViewPassenger,
 } from './attendance-logic';
-import { realtime, type ConnectionState } from './realtime';
-import { cache } from './storage';
+import { realtime, type ConnectionState } from '../../realtime/mqtt-client';
+import { cache } from '../../storage/storage';
 
 export type MarkInput =
   | { status: AttendanceStatus; excuseReason?: string; actualTripBusId?: string | null }

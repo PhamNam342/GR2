@@ -12,11 +12,11 @@ import {
 } from 'react-native';
 import { ROUND_STATUS_LABEL, type TripDetailResponse } from '@tour/shared';
 import { Banner, Card, Chip, EmptyState } from '../../components/ui';
-import { useAuth } from '../../lib/auth';
+import { useAuth } from '../auth/AuthProvider';
 import { API_URL } from '../../lib/config';
 import { colors } from '../../lib/theme';
 import { formatDate, formatTime, useCachedFetch } from '../../lib/use-fetch';
-import { useTripRoundStatus } from '../../lib/use-trip-status';
+import { useTripRoundStatus } from '../../realtime/use-trip-status';
 
 const ROUND_TONE = { DRAFT: 'neutral', OPENED: 'success', CLOSED: 'brand' } as const;
 

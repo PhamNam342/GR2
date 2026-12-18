@@ -11,10 +11,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Banner, Button } from '../components/ui';
-import { useAuth } from '../lib/auth';
-import { API_URL } from '../lib/config';
-import { colors, radius } from '../lib/theme';
+import { Banner, Button } from '../../components/ui';
+import { useAuth } from './AuthProvider';
+import { API_URL } from '../../lib/config';
+import { colors, radius } from '../../lib/theme';
 
 /** Đăng nhập (Figma: Guide app / Đăng nhập) – tài khoản do Admin cấp khi tạo Trip */
 export default function SignIn() {

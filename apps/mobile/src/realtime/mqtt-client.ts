@@ -1,8 +1,8 @@
 import mqtt from 'mqtt/dist/mqtt.esm.js';
 import type { IClientPublishOptions, MqttClient } from 'mqtt';
 import { MQTT_AUTH_PROPERTY } from '@tour/shared';
-import { getAccessToken } from './auth';
-import { MQTT_WS_URL } from './config';
+import { getAccessToken } from '../lib/api';
+import { MQTT_WS_URL } from '../lib/config';
 
 export type ConnectionState = 'connecting' | 'online' | 'offline';
 type MessageHandler = (topic: string, body: unknown) => void;

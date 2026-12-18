@@ -1,7 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
 import { API_URL } from './config';
-import { secure } from './storage';
+import { secure } from '../storage/storage';
 
 export interface SessionUser {
   userId: string;
@@ -10,7 +8,7 @@ export interface SessionUser {
   role: string;
 }
 
-interface Tokens {
+export interface Tokens {
   accessToken: string;
   refreshToken: string;
   user: SessionUser;
@@ -33,7 +31,7 @@ let session: Tokens | null = null;
 let refreshing: Promise<Tokens | null> | null = null;
 const listeners = new Set<(user: SessionUser | null) => void>();
 
-function setSession(next: Tokens | null) {
+export function setSession(next: Tokens | null) {
   session = next;
   void (next ? secure.set(KEY, JSON.stringify(next)) : secure.remove(KEY));
   listeners.forEach(l => l(next?.user ?? null));
@@ -49,7 +47,7 @@ function expiresSoon(token: string): boolean {
   }
 }
 
-async function readError(res: Response): Promise<ApiError> {
+export async function readError(res: Response): Promise<ApiError> {
   let body: { message?: string | string[]; code?: string } = {};
   try {
     body = await res.json();
@@ -124,76 +122,22 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await res.json()) as T;
 }
 
-/* ---- React ---- */
-
-interface AuthValue {
-  status: 'loading' | 'signedOut' | 'signedIn';
-  user: SessionUser | null;
-  signIn: (email: string, password: string) => Promise<void>;
-  signOut: () => Promise<void>;
+/** Lắng nghe đăng nhập / đăng xuất (AuthProvider); trả hàm hủy */
+export function onSessionChange(listener: (user: SessionUser | null) => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-const AuthContext = createContext<AuthValue | null>(null);
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<AuthValue['status']>('loading');
-  const [user, setUser] = useState<SessionUser | null>(null);
-
-  useEffect(() => {
-    const onChange = (u: SessionUser | null) => {
-      setUser(u);
-      setStatus(u ? 'signedIn' : 'signedOut');
-    };
-    listeners.add(onChange);
-    void secure
-      .get(KEY)
-      .then(raw => {
-        session = raw ? (JSON.parse(raw) as Tokens) : null;
-        onChange(session?.user ?? null);
-      })
-      .catch(() => onChange(null));
-    return () => {
-      listeners.delete(onChange);
-    };
-  }, []);
-
-  const signIn = useCallback(async (email: string, password: string) => {
-    let res: Response;
-    try {
-      res = await fetch(`${API_URL}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
-      });
-    } catch {
-      throw new ApiError(0, `Không kết nối được máy chủ (${API_URL}). Kiểm tra mạng.`);
-    }
-    if (!res.ok) throw await readError(res);
-    const tokens = (await res.json()) as Tokens;
-    if (tokens.user.role !== 'GUIDE' && tokens.user.role !== 'ADMIN') {
-      throw new ApiError(403, 'Tài khoản không có quyền dùng ứng dụng điểm danh');
-    }
-    setSession(tokens);
-  }, []);
-
-  const signOut = useCallback(async () => {
-    const token = session?.accessToken;
-    setSession(null);
-    if (token) {
-      // Thu hồi phiên trên server; lỗi mạng thì bỏ qua (token tự hết hạn)
-      void fetch(`${API_URL}/api/auth/logout`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => undefined);
-    }
-  }, []);
-
-  const value = useMemo(() => ({ status, user, signIn, signOut }), [status, user, signIn, signOut]);
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+/** Đọc phiên đã lưu khi mở app (không ghi lại, không báo listener) */
+export async function restoreSession(): Promise<SessionUser | null> {
+  const raw = await secure.get(KEY);
+  session = raw ? (JSON.parse(raw) as Tokens) : null;
+  return session?.user ?? null;
 }
 
-export function useAuth(): AuthValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth phải nằm trong AuthProvider');
-  return ctx;
+/** Access token hiện tại, không làm mới – dùng khi đăng xuất */
+export function currentAccessToken(): string | null {
+  return session?.accessToken ?? null;
 }

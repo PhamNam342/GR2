@@ -2,12 +2,12 @@ import { Feather } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import type { MyTripItem } from '@tour/shared';
-import { Banner, Card, Chip, EmptyState } from '../components/ui';
-import { useAuth } from '../lib/auth';
-import { realtime } from '../lib/realtime';
-import { colors, radius } from '../lib/theme';
-import { formatDate, formatTime, useCachedFetch } from '../lib/use-fetch';
-import { useTripRoundStatus } from '../lib/use-trip-status';
+import { Banner, Card, Chip, EmptyState } from '../../components/ui';
+import { useAuth } from '../auth/AuthProvider';
+import { realtime } from '../../realtime/mqtt-client';
+import { colors, radius } from '../../lib/theme';
+import { formatDate, formatTime, useCachedFetch } from '../../lib/use-fetch';
+import { useTripRoundStatus } from '../../realtime/use-trip-status';
 
 /** Danh sách chuyến được phân công (Figma: Guide app / Chuyến của tôi) */
 export default function MyTrips() {
