@@ -76,34 +76,30 @@
 
 ```text
 apps/admin-web/src/
-├── main.tsx                   # Điểm khởi đầu React 18, React Query Client Provider
-├── App.tsx                    # Cấu hình Router và Layout chính
-├── vite-env.d.ts              # Khai báo môi trường TypeScript cho Vite
-├── app/                       # Cấu hình Router (react-router-dom), Auth Guard, Layout (Sidebar, Topbar)
-├── pages/                     # Các trang ứng dụng:
-│   ├── Login.tsx              # Đăng nhập Admin
-│   ├── TripsList.tsx          # Danh sách chuyến đi
-│   ├── TripDetail.tsx         # Chi tiết chuyến đi, quản lý Round/Xe/Khách
-│   ├── RoundMonitor.tsx       # Màn hình giám sát điểm danh trực tiếp qua WebSocket
-│   ├── Passengers.tsx         # Quản lý danh mục hành khách dùng lại
-│   ├── Buses.tsx              # Quản lý danh mục xe dùng lại
-│   └── Accounts.tsx           # Quản lý tài khoản Admin và Guide
-├── features/                  # Các khối nghiệp vụ phức tạp:
-│   ├── create-trip/           # Wizard 4 bước tạo chuyến đi
-│   ├── sheet-import/          # Xem trước và import dữ liệu từ Google Sheets
-│   └── round-control/         # Hộp thoại mở Round và đóng Round kèm thống kê
-├── components/                # UI Design System tái sử dụng:
-│   ├── Button/                # Nút bấm theo chuẩn thiết kế
-│   ├── Table/                 # Bảng dữ liệu có phân trang, tìm kiếm
-│   ├── Modal/                 # Hộp thoại popup
-│   ├── Toast/                 # Thông báo nổi (thông báo realtime)
-│   ├── Chip/                  # Nhãn trạng thái (Có mặt: Xanh, Vắng: Đỏ, Nhầm xe: Vàng)
-│   └── ProgressBar/           # Thanh hiển thị % tiến độ điểm danh từng xe
-└── lib/                       # Tiện ích dùng chung:
-    ├── api-client.ts          # Cấu hình Axios instance tự động gán JWT và refresh token
-    ├── auth-store.ts          # Quản lý phiên đăng nhập và thông tin Admin
-    └── mqtt-client.ts         # Quản lý kết nối MQTT over WebSocket qua thư viện 'mqtt'
+├── main.tsx                    # Điểm khởi đầu, nạp index.css
+├── app/App.tsx                 # Bảng route (react-router-dom)
+├── pages/                      # Mỗi route một page – mỏng, ghép component từ features/
+│   ├── LandingPage.tsx, LoginPage.tsx
+│   ├── TripsPage.tsx           # Danh sách Trip
+│   ├── CreateTripPage.tsx      # Tạo Trip bước 1
+│   ├── SheetConfirmPage.tsx    # Bước 2a – từ Google Sheet
+│   ├── ManualEntryPage.tsx     # Bước 2b – nhập thủ công
+│   ├── ReviewTripPage.tsx      # Bước 3 – xem lại và tạo
+│   ├── TripDetailPage.tsx      # Mở / đóng Round, theo dõi điểm danh trực tiếp
+│   └── BusesPage.tsx           # Danh mục xe theo Trip, ảnh xe
+├── features/
+│   ├── create-trip/            # Wizard: context, kiểm tra dữ liệu, Stepper, SheetGrid…
+│   │   └── manual/             # RoundStep, BusStep, GuideStep, PassengerStep (bước 2b)
+│   ├── trip-detail/            # RoundTabs, AttendanceStats, AttendancePanel, PassengerRow, labels
+│   ├── buses/                  # BusRow, bus-groups (gom xe theo Trip), api
+│   └── trips-list/             # api
+├── components/                 # AdminLayout, Sidebar, TopBar, ui/ (Card, Chip, ConfirmDialog…)
+├── lib/                        # api (fetch + token), realtime (MQTT WebSocket), format
+└── styles/                     # admin-ui.css (design system + class dùng chung), landing, login
 ```
+
+Quy ước: CSS riêng của một feature nằm trong thư mục feature đó và chỉ page của feature import;
+class dùng ở nhiều trang đặt trong `styles/admin-ui.css`.
 
 ---
 
