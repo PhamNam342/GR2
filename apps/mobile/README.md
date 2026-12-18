@@ -10,7 +10,7 @@ pnpm dev:mobile              # = expo start trong apps/mobile
 ```
 
 - Quét QR bằng **Expo Go** (SDK 58) trên điện thoại **cùng Wi-Fi** với máy tính. App tự gọi API `http://<IP máy tính>:3000` và MQTT `ws://<IP máy tính>:8083/mqtt`; đổi địa chỉ bằng `apps/mobile/.env` (xem `.env.example`).
-- Đăng nhập bằng tài khoản Guide được tạo khi tạo Trip (mật khẩu tạm Admin gửi).
+- Đăng nhập bằng tài khoản Guide (mật khẩu được gửi qua email khi Admin tạo tài khoản / tạo Trip). Đổi mật khẩu: biểu tượng tài khoản ở "Chuyến của tôi" → Đổi mật khẩu. Quên mật khẩu: link ở màn đăng nhập.
 - Expo Go trên store chưa hỗ trợ SDK 58 → chạy bản dev build: `npx expo run:android` / `npx expo run:ios` trong `apps/mobile`.
 - macOS chặn cổng? Cho phép Node nhận kết nối trong _System Settings → Network → Firewall_.
 

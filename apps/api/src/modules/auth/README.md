@@ -327,14 +327,20 @@ apps/api/test/
 
 ### Endpoint
 
-| Endpoint                    | Cần đăng nhập | Ghi chú                                                                                     |
-| --------------------------- | ------------- | ------------------------------------------------------------------------------------------- |
-| `POST /api/auth/login`      | không         | Guide: trả `accessToken` + `refreshToken`. Admin: `refreshToken` nằm trong cookie `tour_rt` |
-| `POST /api/auth/refresh`    | không         | Body `{ refreshToken }` (Mobile) hoặc cookie (Admin Web)                                    |
-| `POST /api/auth/logout`     | có            | Đăng xuất thiết bị hiện tại                                                                 |
-| `POST /api/auth/logout-all` | có            | Đăng xuất mọi thiết bị                                                                      |
-| `POST /api/auth/reauth`     | có            | Body `{ password }`, mở khóa thao tác nhạy cảm trong `REAUTH_TTL_SEC`                       |
-| `GET /api/auth/me`          | có            | Trả payload của access token                                                                |
+| Endpoint                                 | Cần đăng nhập | Ghi chú                                                                                                                                                             |
+| ---------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/login`                   | không         | Guide: trả `accessToken` + `refreshToken`. Admin: `refreshToken` nằm trong cookie `tour_rt`                                                                         |
+| `POST /api/auth/refresh`                 | không         | Body `{ refreshToken }` (Mobile) hoặc cookie (Admin Web)                                                                                                            |
+| `POST /api/auth/logout`                  | có            | Đăng xuất thiết bị hiện tại                                                                                                                                         |
+| `POST /api/auth/logout-all`              | có            | Đăng xuất mọi thiết bị                                                                                                                                              |
+| `POST /api/auth/reauth`                  | có            | Body `{ password }`, mở khóa thao tác nhạy cảm trong `REAUTH_TTL_SEC`                                                                                               |
+| `GET /api/auth/me`                       | có            | Trả payload của access token                                                                                                                                        |
+| `POST /api/auth/change-password`         | có            | Body `{ currentPassword, newPassword, logoutOthers? }`. Không bắt buộc – người dùng tự đổi khi muốn. Sai mật khẩu → `400 WRONG_PASSWORD`, yếu → `400 WEAK_PASSWORD` |
+| `POST /api/auth/forgot-password`         | không         | Body `{ email }` → luôn `202` cùng một câu (không lộ email nào có tài khoản). Gửi email chứa link xác nhận, hiệu lực 60 phút                                        |
+| `POST /api/auth/forgot-password/confirm` | không         | Body `{ token }` (từ link) → sinh mật khẩu mới, gửi email, đăng xuất mọi thiết bị. Token sai / đã dùng → `400 TOKEN_INVALID`                                        |
+
+Header `X-Client` (`admin-web` / `guide-app`) và `X-Platform` khi đăng nhập được lưu vào `auth:sess:meta` để Admin xem "Thiết bị đang đăng nhập". Tài khoản bị khóa đăng nhập đúng mật khẩu → `401 ACCOUNT_LOCKED`.
+Quản lý tài khoản (`/api/users`) xem [`../users/README.md`](../users/README.md).
 
 Dùng `@RequireReauth()` cho route nhạy cảm (module chứa route phải import `AuthModule`):
 
@@ -387,7 +393,7 @@ Phía Mobile (cấu hình app, không phải `.env` của API): `APP_LOCK_AFTER_
 | 6   | Mọi khóa `auth:*` đều có TTL                                                                                                              | `token-store.int-spec.ts`                     |
 | 7   | Admin: refresh token chỉ trong cookie `HttpOnly; SameSite=Strict; Path=/api/auth`, Max-Age 12 giờ; refresh bằng cookie; logout xóa cookie | `auth.int-spec.ts`                            |
 | 8   | Chưa reauth → `403 REAUTH_REQUIRED`; reauth đúng → 200; hết hạn → lại 403; không áp sang thiết bị khác                                    | `auth.int-spec.ts`                            |
-| 9   | Đổi mật khẩu / khóa / đổi vai trò gọi thu hồi phiên; đổi tên thì không                                                                    | `src/modules/users/users.service.spec.ts`     |
+| 9   | Đổi mật khẩu / khóa / đổi vai trò gọi thu hồi phiên; đổi tên thì không                                                                    | `test/users.int-spec.ts`                      |
 | 10  | Token phiên bản cũ (không `jti`) bị 401; refresh token giả → 401                                                                          | `auth.int-spec.ts`                            |
 | 11  | Mobile: tắt mạng, mở khóa sinh trắc học → vào được màn hình điểm danh                                                                     | chưa có (làm cùng app Mobile)                 |
 
@@ -431,7 +437,7 @@ docker compose -f infra/docker-compose.yml up -d redis
 pnpm --filter @tour/api test
 ```
 
-Gồm `duration.util.spec.ts`, `cookie.util.spec.ts`, `rate-limit.guard.spec.ts`, `users.service.spec.ts`. CI chạy lệnh này.
+Gồm `duration.util.spec.ts`, `cookie.util.spec.ts`, `rate-limit.guard.spec.ts`. CI chạy lệnh này.
 
 ### 11.3. Integration test – cần Redis
 
@@ -465,9 +471,8 @@ pnpm --filter @tour/api test:cov        # unit kèm độ phủ code
 ```bash
 pnpm dev:infra && pnpm --filter @tour/api dev
 
-# Tạo Guide (UsersController hiện chưa có guard)
-curl -X POST localhost:3000/api/users -H 'content-type: application/json' \
-  -d '{"email":"guide@tour.vn","password":"Guide@123","fullName":"Guide"}'
+# Tạo Guide: dùng trang Tài khoản trên Admin Web (mật khẩu được gửi qua email;
+# MAIL_TRANSPORT=log thì in ra console của API). /api/users chỉ Admin gọi được.
 
 # Đăng nhập, xem header X-RateLimit-*
 curl -i -X POST localhost:3000/api/auth/login -H 'content-type: application/json' \
