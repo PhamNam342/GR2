@@ -18,8 +18,6 @@ import { Chip, EmptyState, Notice, PageHeader, StatCard, type Tone } from '../co
 import { ApiError } from '../lib/api';
 import { listTrips } from '../features/trips-list/api';
 import { formatYmd } from '../lib/format';
-import '../features/create-trip/wizard.css';
-import '../features/trip-detail/trip-detail.css';
 
 type Filter = 'ALL' | TripListStatus;
 

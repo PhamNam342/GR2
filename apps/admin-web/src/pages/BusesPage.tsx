@@ -26,7 +26,6 @@ import {
   groupByTrip,
 } from '../features/buses/bus-groups';
 import BusRow from '../features/buses/BusRow';
-import '../features/trip-detail/trip-detail.css';
 import '../features/buses/buses.css';
 
 /** Danh mục xe theo Trip – tải ảnh xe ngay trên từng dòng. Ảnh gắn theo biển số. */

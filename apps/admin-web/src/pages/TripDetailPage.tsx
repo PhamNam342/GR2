@@ -24,7 +24,6 @@ import { TRIP_STATUS, shortDateTime } from '../features/trip-detail/labels';
 import RoundTabs from '../features/trip-detail/RoundTabs';
 import type { Round } from '../features/trip-detail/types';
 import '../features/trip-detail/trip-detail.css';
-import '../features/buses/buses.css';
 
 interface Confirm {
   title: string;
