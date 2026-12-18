@@ -223,8 +223,8 @@ export default function GuideStep({
                 </span>
               ) : (
                 <span className="form-help" style={{ gridColumn: '1 / -1' }}>
-                  Email chưa có tài khoản sẽ được tạo tài khoản Guide kèm mật khẩu tạm khi bấm Tạo
-                  Trip.
+                  Email chưa có tài khoản sẽ được tạo tài khoản Guide khi bấm Tạo Trip – mật khẩu
+                  gửi thẳng vào email đó.
                 </span>
               )}
             </div>
