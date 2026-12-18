@@ -27,6 +27,14 @@ export default function MyTrips() {
     },
   );
 
+  function openAccountMenu() {
+    Alert.alert(user?.fullName ?? 'Tài khoản', user?.email, [
+      { text: 'Đổi mật khẩu', onPress: () => router.push('/change-password') },
+      { text: 'Đăng xuất', style: 'destructive', onPress: confirmSignOut },
+      { text: 'Đóng', style: 'cancel' },
+    ]);
+  }
+
   function confirmSignOut() {
     Alert.alert('Đăng xuất?', 'Các thao tác chưa gửi được sẽ vẫn lưu trên máy này.', [
       { text: 'Hủy', style: 'cancel' },
@@ -46,8 +54,8 @@ export default function MyTrips() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable accessibilityLabel="Đăng xuất" onPress={confirmSignOut} hitSlop={10}>
-              <Feather name="log-out" size={20} color={colors.text2} />
+            <Pressable accessibilityLabel="Tài khoản" onPress={openAccountMenu} hitSlop={10}>
+              <Feather name="user" size={20} color={colors.text2} />
             </Pressable>
           ),
         }}

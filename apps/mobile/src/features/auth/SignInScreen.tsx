@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from 'expo-router';
 import { Banner, Button } from '../../components/ui';
 import { useAuth } from './AuthProvider';
 import { API_URL } from '../../lib/config';
@@ -92,7 +93,11 @@ export default function SignIn() {
                 <Feather name={show ? 'eye-off' : 'eye'} size={20} color={colors.text2} />
               </Pressable>
             </View>
-            <View style={{ height: 8 }} />
+            <Link href="/forgot-password" asChild>
+              <Pressable hitSlop={8} style={{ alignSelf: 'flex-end', paddingVertical: 4 }}>
+                <Text style={s.link}>Quên mật khẩu?</Text>
+              </Pressable>
+            </Link>
             <Button title="Đăng nhập" onPress={() => void submit()} loading={loading} />
             <Text style={s.help}>Chưa có tài khoản? Liên hệ Admin của chuyến đi để được cấp.</Text>
           </View>
@@ -130,6 +135,7 @@ const s = StyleSheet.create({
     color: colors.text,
   },
   eye: { position: 'absolute', right: 12, top: 14 },
+  link: { fontSize: 14, fontWeight: '500', color: colors.brand },
   help: { fontSize: 13, color: colors.text2, textAlign: 'center', marginTop: 12 },
   server: { fontSize: 12, color: colors.text3, textAlign: 'center', marginTop: 32 },
 });
