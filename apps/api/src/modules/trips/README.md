@@ -175,7 +175,7 @@ src/modules/trips/
 ├─ trip-sheet.service.ts     # tạo Google Sheet cho Trip nhập thủ công (sau commit): Apps Script hoặc service account
 ├─ create-trip.schema.ts     # zod: hình dạng body + chuẩn hóa chuỗi giống parser
 ├─ trip-validation.ts        # validateTripInfo, validateForCreate, toTripColumns, toIsoDate – hàm thuần
-├─ temp-password.util.ts
+├─ (mật khẩu ngẫu nhiên: common/utils/generated-password.util.ts)
 ├─ trip.exceptions.ts        # 400 / 422 / 409 có mã
 ├─ __fixtures__/create-trip-request.ts   # body mẫu dựng từ Sheet mẫu
 └─ trip-validation.spec.ts

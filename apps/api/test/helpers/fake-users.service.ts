@@ -9,6 +9,7 @@ export interface FakeUser {
   passwordHash: string;
   isActive: boolean;
   role: { code: 'ADMIN' | 'GUIDE' };
+  lastLoginAt?: Date | null;
 }
 
 /** Thay UsersService để test auth không cần PostgreSQL */
@@ -45,5 +46,16 @@ export class FakeUsersService {
     const user = this.users.get(userId);
     if (!user) throw new NotFoundException();
     return { ...user, passwordHash: undefined };
+  }
+
+  async setPassword(userId: string, password: string) {
+    const user = this.users.get(userId);
+    if (!user) throw new NotFoundException();
+    user.passwordHash = PasswordUtil.hash(password);
+  }
+
+  async touchLastLogin(userId: string) {
+    const user = this.users.get(userId);
+    if (user) user.lastLoginAt = new Date();
   }
 }

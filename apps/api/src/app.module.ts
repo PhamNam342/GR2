@@ -14,6 +14,7 @@ import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RoundsModule } from './modules/rounds/rounds.module.js';
 import { AttendanceModule } from './modules/attendance/attendance.module.js';
 import { BusesModule } from './modules/buses/buses.module.js';
+import { MailModule } from './modules/mail/mail.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { BusesModule } from './modules/buses/buses.module.js';
     DatabaseModule,
     RedisModule,
     RateLimitModule,
+    MailModule,
     RoundStateModule,
     HealthModule,
     UsersModule,

@@ -195,11 +195,15 @@ export type SheetReadErrorCode =
   | 'SHEET_TIMEOUT'
   | 'SHEET_READ_FAILED';
 
-/** Tài khoản Guide vừa tạo – mật khẩu tạm chỉ trả về MỘT lần (README sheets mục 9) */
+/**
+ * Tài khoản Guide vừa tạo khi tạo Trip – mật khẩu gửi thẳng vào email người đó,
+ * không trả về cho Admin (modules/users/README.md mục 2).
+ */
 export interface CreatedGuideAccount {
   email: string;
   fullName: string;
-  temporaryPassword: string;
+  /** false: gửi email lỗi – Admin vào Tài khoản → "Gửi mật khẩu mới qua email" */
+  emailSent: boolean;
 }
 
 /** Kết quả POST /api/trips, PUT /api/trips/:id/draft, POST /api/trips/:id/publish */

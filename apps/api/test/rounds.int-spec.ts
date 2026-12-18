@@ -26,6 +26,7 @@ import {
   resetTestDatabase,
 } from './helpers/postgres.js';
 import { createTripsTestApp } from './helpers/trips-app.js';
+import type { FakeMailService } from './helpers/fake-mail.service.js';
 
 /**
  * Mở / đóng Round + điểm danh qua MQTT trên PostgreSQL, Redis và broker MQTT thật
@@ -67,6 +68,7 @@ describe.skipIf(!pgReady || !mqttReady)(
     let app: INestApplication;
     let db: DataSource;
     let redis: RedisService;
+    let mail: FakeMailService;
     let adminToken: string;
     let guideToken: string;
     let guideId: string;
@@ -178,7 +180,7 @@ describe.skipIf(!pgReady || !mqttReady)(
 
     beforeAll(async () => {
       db = await resetTestDatabase();
-      ({ app, redis } = await createTripsTestApp({ rounds: true }));
+      ({ app, redis, mail } = await createTripsTestApp({ rounds: true }));
       await redis.getClient().flushdb();
       for (const [u, role] of [
         [ADMIN, 'ADMIN'],
@@ -202,7 +204,10 @@ describe.skipIf(!pgReady || !mqttReady)(
       ).body as CreateTripResponse;
       tripId = created.tripId;
       const guide = created.createdGuides.find((g) => g.email === GUIDE_EMAIL)!;
-      guideToken = await login(guide.email, guide.temporaryPassword);
+      guideToken = await login(
+        guide.email,
+        mail.passwordIn(mail.lastTo(guide.email)) as string,
+      );
       [{ user_id: guideId }] = await db.query(
         `SELECT user_id FROM users WHERE email = $1`,
         [GUIDE_EMAIL],

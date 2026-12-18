@@ -8,7 +8,9 @@ export type RateLimitPolicyName =
   | 'api:user'
   | 'api:anon'
   | 'webhook'
-  | 'sheet:preview';
+  | 'sheet:preview'
+  | 'password:forgot'
+  | 'password:forgot-email';
 
 export interface RateLimitPolicy {
   limit: number;
@@ -46,6 +48,15 @@ export default registerAs('rateLimit', () => {
     'sheet:preview': {
       limit: parsePositiveInt(env.RATE_LIMIT_SHEET_PREVIEW_PER_MIN, 10),
       windowSec: 60,
+    },
+    // Quên mật khẩu: theo IP (chống dò email hàng loạt) và theo email (chống spam hộp thư)
+    'password:forgot': {
+      limit: parsePositiveInt(env.RATE_LIMIT_PASSWORD_FORGOT_PER_15MIN, 10),
+      windowSec: 900,
+    },
+    'password:forgot-email': {
+      limit: parsePositiveInt(env.RATE_LIMIT_PASSWORD_FORGOT_PER_EMAIL, 3),
+      windowSec: 3600,
     },
   };
 

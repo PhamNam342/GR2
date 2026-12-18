@@ -53,7 +53,7 @@ export class TripsController {
   ): Promise<CreateTripResponse> {
     return this.trips.create(
       body,
-      { userId: user.sub, email: user.email },
+      { userId: user.sub, email: user.email, fullName: user.fullName },
       idempotencyKey,
     );
   }
@@ -83,6 +83,7 @@ export class TripsController {
     return this.trips.publish(id, body, {
       userId: user.sub,
       email: user.email,
+      fullName: user.fullName,
     });
   }
 

@@ -16,6 +16,9 @@ import { RoundsModule } from '../../src/modules/rounds/rounds.module.js';
 import { AttendanceModule } from '../../src/modules/attendance/attendance.module.js';
 import { BusesModule } from '../../src/modules/buses/buses.module.js';
 import { PG_TEST_URL } from './postgres.js';
+import { FakeMailService } from './fake-mail.service.js';
+import { MailModule } from '../../src/modules/mail/mail.module.js';
+import { MailService } from '../../src/modules/mail/mail.service.js';
 
 /**
  * Ứng dụng thật (Auth + Users + Trips) trên PostgreSQL test + Redis test.
@@ -26,7 +29,9 @@ export async function createTripsTestApp(
 ): Promise<{
   app: INestApplication;
   redis: RedisService;
+  mail: FakeMailService;
 }> {
+  const mail = new FakeMailService();
   const moduleRef = await Test.createTestingModule({
     imports: [
       ConfigModule.forRoot({
@@ -43,6 +48,7 @@ export async function createTripsTestApp(
       }),
       RedisModule,
       RateLimitModule,
+      MailModule,
       UsersModule,
       AuthModule,
       TripsModule,
@@ -52,10 +58,13 @@ export async function createTripsTestApp(
         ? [RealtimeModule, RoundsModule, AttendanceModule]
         : []),
     ],
-  }).compile();
+  })
+    .overrideProvider(MailService)
+    .useValue(mail)
+    .compile();
 
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureHttpApp(app);
   await app.init();
-  return { app, redis: app.get(RedisService) };
+  return { app, redis: app.get(RedisService), mail };
 }

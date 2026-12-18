@@ -16,6 +16,8 @@ import { TokenStoreModule } from '../../src/modules/auth/token-store.module.js';
 import { TokenStoreService } from '../../src/modules/auth/token-store.service.js';
 import { UsersService } from '../../src/modules/users/users.service.js';
 import { FakeUsersService } from './fake-users.service.js';
+import { FakeMailService } from './fake-mail.service.js';
+import { MailService } from '../../src/modules/mail/mail.service.js';
 import { SheetsController } from '../../src/modules/sheets/sheets.controller.js';
 import { SheetsService } from '../../src/modules/sheets/sheets.service.js';
 import { GoogleSheetsClient } from '../../src/modules/sheets/google-sheets.client.js';
@@ -34,6 +36,7 @@ class ProbeController {
 export interface AuthTestApp {
   app: INestApplication;
   users: FakeUsersService;
+  mail: FakeMailService;
   redis: RedisService;
   tokenStore: TokenStoreService;
   /** Thay fetchImpl để giả lập Google trong test */
@@ -46,6 +49,7 @@ export interface AuthTestApp {
  */
 export async function createAuthTestApp(): Promise<AuthTestApp> {
   const users = new FakeUsersService();
+  const mail = new FakeMailService();
 
   const moduleRef = await Test.createTestingModule({
     imports: [
@@ -68,6 +72,7 @@ export async function createAuthTestApp(): Promise<AuthTestApp> {
       SheetsService,
       GoogleSheetsClient,
       { provide: UsersService, useValue: users },
+      { provide: MailService, useValue: mail },
     ],
   }).compile();
 
@@ -80,6 +85,7 @@ export async function createAuthTestApp(): Promise<AuthTestApp> {
   return {
     app,
     users,
+    mail,
     redis: app.get(RedisService),
     tokenStore: app.get(TokenStoreService),
     sheetsClient: app.get(GoogleSheetsClient),

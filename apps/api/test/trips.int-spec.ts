@@ -23,6 +23,7 @@ import {
   resetTestDatabase,
 } from './helpers/postgres.js';
 import { createTripsTestApp } from './helpers/trips-app.js';
+import type { FakeMailService } from './helpers/fake-mail.service.js';
 
 /**
  * POST /api/trips, nháp, publish trên PostgreSQL + Redis thật (README module trips mục 7).
@@ -42,6 +43,7 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
   let app: INestApplication;
   let db: DataSource;
   let redis: RedisService;
+  let mail: FakeMailService;
   let adminToken: string;
   let guideToken: string;
 
@@ -81,7 +83,7 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
       .privateKey.export({ type: 'pkcs8', format: 'pem' })
       .toString();
     db = await resetTestDatabase();
-    ({ app, redis } = await createTripsTestApp());
+    ({ app, redis, mail } = await createTripsTestApp());
     await redis.getClient().flushdb();
     await addUser(ADMIN.email, ADMIN.password, 'ADMIN');
     await addUser(GUIDE.email, GUIDE.password, 'GUIDE');
@@ -335,13 +337,9 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(200);
       const guide = (
-        res.body as Array<{
-          email: string;
-          role?: { code: string };
-          passwordHash?: string;
-        }>
-      ).find((u) => u.email === 'tran.minh@tour.vn');
-      expect(guide?.role?.code).toBe('GUIDE');
+        res.body as { items: Array<Record<string, unknown>> }
+      ).items.find((u) => u.email === 'tran.minh@tour.vn');
+      expect(guide?.role).toBe('GUIDE');
       expect(guide).not.toHaveProperty('passwordHash');
     });
   });
@@ -622,7 +620,8 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
       expect(slot.email).toBe('le.lan@tour.vn');
     });
 
-    it('tài khoản Guide mới: bắt đổi mật khẩu, đăng nhập được bằng mật khẩu tạm', async () => {
+    it('tài khoản Guide mới: mật khẩu gửi qua email, không bắt đổi, đăng nhập được ngay', async () => {
+      mail.clear();
       const body = (
         await post('/api/trips', sampleCreateTripRequest()).expect(201)
       ).body as CreateTripResponse;
@@ -638,7 +637,7 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
       expect(user).toEqual({
         full_name: 'Võ Khánh',
         phone: '0911333333',
-        must_change_password: true,
+        must_change_password: false,
         is_active: true,
         role: 'GUIDE',
       });
@@ -647,8 +646,12 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
         `SELECT password_hash FROM users WHERE email = $1`,
         [created.email],
       );
-      expect(password_hash).not.toContain(created.temporaryPassword);
-      await login(created.email, created.temporaryPassword);
+      expect(created.emailSent).toBe(true);
+      expect(created).not.toHaveProperty('temporaryPassword');
+      const password = mail.passwordIn(mail.lastTo(created.email)) as string;
+      expect(password).toMatch(/^[A-Za-z0-9]{12}$/);
+      expect(password_hash).not.toContain(password);
+      await login(created.email, password);
     });
 
     it('còn lỗi → 422 kèm issues và KHÔNG ghi gì (kể cả tài khoản)', async () => {

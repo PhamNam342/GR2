@@ -40,6 +40,10 @@ export class User {
   @Column({ type: 'boolean', default: false, name: 'must_change_password' })
   mustChangePassword!: boolean;
 
+  /** Lần đăng nhập gần nhất; NULL = chưa đăng nhập lần nào */
+  @Column({ type: 'timestamptz', nullable: true, name: 'last_login_at' })
+  lastLoginAt!: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt!: Date;
 

@@ -8,6 +8,7 @@ import rateLimitConfig from './rate-limit.config.js';
 import googleConfig from './google.config.js';
 import roundsConfig from './rounds.config.js';
 import uploadsConfig from './uploads.config.js';
+import mailConfig from './mail.config.js';
 
 export {
   appConfig,
@@ -20,6 +21,7 @@ export {
   googleConfig,
   roundsConfig,
   uploadsConfig,
+  mailConfig,
 };
 
 export const configurationLoaders = [
@@ -33,6 +35,7 @@ export const configurationLoaders = [
   googleConfig,
   roundsConfig,
   uploadsConfig,
+  mailConfig,
 ];
 
 export * from './env.validation.js';

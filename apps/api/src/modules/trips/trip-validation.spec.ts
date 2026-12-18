@@ -7,7 +7,7 @@ import {
   validateForCreate,
   validateTripInfo,
 } from './trip-validation.js';
-import { generateTemporaryPassword } from './temp-password.util.js';
+import { generatePassword } from '../../common/utils/generated-password.util.js';
 
 const parse = (body: unknown) => {
   const r = parseCreateTripBody(body);
@@ -164,10 +164,10 @@ describe('validateForCreate', () => {
   });
 });
 
-describe('generateTemporaryPassword', () => {
+describe('generatePassword', () => {
   it('12 ký tự, có hoa / thường / số, không có ký tự dễ nhầm', () => {
     for (let i = 0; i < 50; i++) {
-      const p = generateTemporaryPassword();
+      const p = generatePassword();
       expect(p).toHaveLength(12);
       expect(p).toMatch(/[A-Z]/);
       expect(p).toMatch(/[a-z]/);
