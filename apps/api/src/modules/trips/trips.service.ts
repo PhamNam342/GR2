@@ -40,6 +40,7 @@ import {
   validateForCreate,
   validateTripInfo,
 } from './trip-validation.js';
+import { isUuid } from '../../common/utils/uuid.util.js';
 
 /** Thời gian giữ kết quả theo Idempotency-Key (README mục 4) */
 const IDEMPOTENCY_TTL_SEC = 24 * 3600;
@@ -762,12 +763,6 @@ export class TripsService {
     }
     throw err;
   }
-}
-
-function isUuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-    value,
-  );
 }
 
 async function insertChunks<T extends ObjectLiteral>(

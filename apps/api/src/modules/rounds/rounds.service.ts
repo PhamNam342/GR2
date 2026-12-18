@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -6,9 +5,7 @@ import {
   ATTENDANCE_STATUSES,
   MqttTopics,
   type AttendanceStatus,
-  type MyTripItem,
   type PassengerRoundState,
-  type TripDetailResponse,
   type RoundSnapshotResponse,
   type RoundStatus,
   type RoundStatusMessage,
@@ -20,20 +17,17 @@ import {
   RoundStateService,
   type RoundCloseData,
 } from '../round-state/round-state.service.js';
+import type { AccessActor } from '../../common/access/access-actor.js';
+import { RoundNotFoundException } from '../../common/access/access.exceptions.js';
+import { isUuid } from '../../common/utils/uuid.util.js';
 import {
-  RoundConflictException,
-  RoundForbiddenException,
-  RoundNotFoundException,
-  isUuid,
-} from './round.exceptions.js';
-
-/** Người thao tác: Admin / Guide (từ JWT) hoặc hệ thống (lịch tự mở) */
-export interface RoundActor {
-  userId: string | null;
-  role: 'ADMIN' | 'GUIDE' | 'SYSTEM';
-}
-
-export const SYSTEM_ACTOR: RoundActor = { userId: null, role: 'SYSTEM' };
+  loadAttendance,
+  toState,
+  type AttendanceRow,
+} from '../backup/round-attendance.mapper.js';
+import { RoundBackupService } from '../backup/round-backup.service.js';
+import { TripAccessService } from '../trips/access/trip-access.service.js';
+import { RoundConflictException } from './round.exceptions.js';
 
 interface RoundRow {
   round_id: string;
@@ -45,37 +39,6 @@ interface RoundRow {
   opened_at: Date | null;
   closed_at: Date | null;
   trip_status: string;
-}
-
-interface AttendanceRow {
-  trip_passenger_id: string;
-  assigned_trip_bus_id: string | null;
-  actual_trip_bus_id: string | null;
-  attendance_status: AttendanceStatus;
-  excuse_reason: string | null;
-  final_version: number;
-  updated_by: string | null;
-  updated_at: Date | null;
-}
-
-/** Một dòng round_events chuẩn bị ghi */
-interface EventRow {
-  eventId: string;
-  tripPassengerId: string;
-  seq: number;
-  type: string;
-  source: string;
-  baseVersion: number;
-  appliedVersion: number | null;
-  result: string;
-  newStatus: string | null;
-  excuseReason: string | null;
-  newAssigned: string | null;
-  newActual: string | null;
-  isOffline: boolean;
-  createdBy: string | null;
-  clientTs: string;
-  serverTs: string;
 }
 
 const ACTIVE_TRIP = ['READY', 'IN_PROGRESS'];
@@ -95,6 +58,8 @@ export class RoundsService {
     private readonly state: RoundStateService,
     private readonly mqtt: MqttService,
     private readonly config: ConfigService,
+    private readonly access: TripAccessService,
+    private readonly backup: RoundBackupService,
   ) {}
 
   /* ------------------------------------------------------------------ */
@@ -103,7 +68,7 @@ export class RoundsService {
 
   async open(
     roundId: string,
-    actor: RoundActor,
+    actor: AccessActor,
     options: { closePrevious?: boolean } = {},
   ): Promise<RoundTransitionResponse> {
     const round = await this.loadRound(roundId);
@@ -163,7 +128,7 @@ export class RoundsService {
             `${round.title} vừa được mở bởi thao tác khác`,
           );
         }
-        const attendance = await this.loadAttendance(manager, roundId);
+        const attendance = await loadAttendance(manager, roundId);
         const buses = (await manager.query(
           `SELECT trip_bus_id FROM trip_buses WHERE trip_id = $1`,
           [round.trip_id],
@@ -219,7 +184,7 @@ export class RoundsService {
 
   async close(
     roundId: string,
-    actor: RoundActor,
+    actor: AccessActor,
   ): Promise<RoundTransitionResponse> {
     const round = await this.loadRound(roundId);
     this.assertCanClose(round);
@@ -293,136 +258,19 @@ export class RoundsService {
     }
   }
 
-  /** Ghi trạng thái cuối + nhật ký Event xuống PostgreSQL (một transaction) */
+  /** Đóng trong một transaction: sao lưu điểm danh (module backup) rồi chuyển Round sang CLOSED */
   private async persistClose(
     manager: EntityManager,
     round: RoundRow,
     data: RoundCloseData,
   ): Promise<{ closedAt: Date; autoAbsent: number; eventsSaved: number }> {
     const closedAt = new Date();
-    const closedIso = closedAt.toISOString();
-
-    let states = data.states;
-    let lastSeq = data.lastSeq;
-    if (!data.hasState) {
-      // Redis mất dữ liệu (hết hạn / bị xóa) → đóng bằng trạng thái trong PostgreSQL
-      this.logger.warn(
-        `Round ${round.round_id} không còn trạng thái trong Redis – đóng bằng dữ liệu PostgreSQL`,
-      );
-      states = (await this.loadAttendance(manager, round.round_id)).map(
-        toState,
-      );
-      const [max] = (await manager.query(
-        `SELECT COALESCE(MAX(round_seq), 0)::int AS seq FROM round_events WHERE round_id = $1`,
-        [round.round_id],
-      )) as Array<{ seq: number }>;
-      lastSeq = max.seq;
-    }
-
-    // Khách chưa điểm danh khi đóng Round → Vắng (ghi Event SYSTEM để truy vết)
-    const events: EventRow[] = data.events.map((e) => toEventRow(e));
-    let autoAbsent = 0;
-    const finals = states.map((s) => {
-      if (s.status !== 'UNMARKED') return s;
-      autoAbsent += 1;
-      lastSeq += 1;
-      events.push({
-        eventId: randomUUID(),
-        tripPassengerId: s.tripPassengerId,
-        seq: lastSeq,
-        type: 'ATTENDANCE_MARKED',
-        source: 'SYSTEM',
-        baseVersion: s.version,
-        appliedVersion: s.version + 1,
-        result: 'APPLIED',
-        newStatus: 'ABSENT',
-        excuseReason: null,
-        newAssigned: null,
-        newActual: null,
-        isOffline: false,
-        createdBy: null,
-        clientTs: closedIso,
-        serverTs: closedIso,
-      });
-      return {
-        ...s,
-        status: 'ABSENT' as const,
-        version: s.version + 1,
-        updatedBy: null,
-        updatedAt: closedIso,
-      };
-    });
-
-    if (finals.length > 0) {
-      await manager.query(
-        `UPDATE round_attendance ra
-            SET assigned_trip_bus_id = u.assigned,
-                actual_trip_bus_id   = u.actual,
-                attendance_status    = u.status,
-                excuse_reason        = u.reason,
-                final_version        = u.version,
-                updated_by           = u.updated_by,
-                updated_at           = u.updated_at
-           FROM unnest($2::uuid[], $3::uuid[], $4::uuid[], $5::attendance_status[],
-                       $6::varchar[], $7::int[], $8::uuid[], $9::timestamptz[])
-                AS u(id, assigned, actual, status, reason, version, updated_by, updated_at)
-          WHERE ra.round_id = $1 AND ra.trip_passenger_id = u.id`,
-        [
-          round.round_id,
-          finals.map((s) => s.tripPassengerId),
-          finals.map((s) => s.assignedTripBusId),
-          finals.map((s) => s.actualTripBusId),
-          finals.map((s) => s.status),
-          finals.map((s) => s.excuseReason),
-          finals.map((s) => s.version),
-          finals.map((s) => s.updatedBy),
-          finals.map((s) => s.updatedAt),
-        ],
-      );
-    }
-
-    let eventsSaved = 0;
-    for (let i = 0; i < events.length; i += 1000) {
-      const chunk = events.slice(i, i + 1000);
-      const res = (await manager.query(
-        `INSERT INTO round_events
-           (event_id, round_id, trip_passenger_id, round_seq, event_type, source,
-            base_version, applied_version, result, new_attendance_status, excuse_reason,
-            new_assigned_trip_bus_id, new_actual_trip_bus_id, is_offline, created_by,
-            client_ts, server_ts)
-         SELECT e.id, $1, e.tp, e.seq, e.type, e.source, e.base, e.applied, e.result,
-                e.status, e.reason, e.assigned, e.actual, e.offline, e.created_by,
-                e.client_ts, e.server_ts
-           FROM unnest($2::uuid[], $3::uuid[], $4::int[], $5::event_type[], $6::event_source[],
-                       $7::int[], $8::int[], $9::event_result[], $10::attendance_status[],
-                       $11::varchar[], $12::uuid[], $13::uuid[], $14::bool[], $15::uuid[],
-                       $16::timestamptz[], $17::timestamptz[])
-                AS e(id, tp, seq, type, source, base, applied, result, status, reason,
-                     assigned, actual, offline, created_by, client_ts, server_ts)
-         ON CONFLICT (event_id) DO NOTHING
-         RETURNING event_id`,
-        [
-          round.round_id,
-          chunk.map((e) => e.eventId),
-          chunk.map((e) => e.tripPassengerId),
-          chunk.map((e) => e.seq),
-          chunk.map((e) => e.type),
-          chunk.map((e) => e.source),
-          chunk.map((e) => e.baseVersion),
-          chunk.map((e) => e.appliedVersion),
-          chunk.map((e) => e.result),
-          chunk.map((e) => e.newStatus),
-          chunk.map((e) => e.excuseReason),
-          chunk.map((e) => e.newAssigned),
-          chunk.map((e) => e.newActual),
-          chunk.map((e) => e.isOffline),
-          chunk.map((e) => e.createdBy),
-          chunk.map((e) => e.clientTs),
-          chunk.map((e) => e.serverTs),
-        ],
-      )) as unknown[];
-      eventsSaved += res.length;
-    }
+    const { autoAbsent, eventsSaved } = await this.backup.persist(
+      manager,
+      round.round_id,
+      data,
+      closedAt,
+    );
 
     const closed = (await manager.query(
       `UPDATE rounds SET status = 'CLOSED', closed_at = $2
@@ -455,10 +303,10 @@ export class RoundsService {
   /** Trạng thái điểm danh của một Round: Redis khi đang mở, PostgreSQL khi chưa mở / đã đóng */
   async snapshot(
     roundId: string,
-    user: RoundActor,
+    user: AccessActor,
   ): Promise<RoundSnapshotResponse> {
     const round = await this.loadRound(roundId);
-    await this.assertTripAccess(round.trip_id, user);
+    await this.access.assertTripAccess(round.trip_id, user);
 
     const rows = (await this.db.query(
       `SELECT ra.*, tp.passenger_code, tp.full_name, tp.phone, tp.note
@@ -522,235 +370,6 @@ export class RoundsService {
     };
   }
 
-  /** Danh sách Round của Trip (Admin, Guide thuộc Trip) */
-  async listForTrip(tripId: string, user: RoundActor) {
-    if (!isUuid(tripId)) throw new RoundNotFoundException();
-    await this.assertTripAccess(tripId, user);
-    const rows = (await this.db.query(
-      `SELECT round_id, round_no, title, scheduled_at, status, opened_at, closed_at
-         FROM rounds WHERE trip_id = $1 ORDER BY round_no`,
-      [tripId],
-    )) as Array<
-      Pick<
-        RoundRow,
-        | 'round_id'
-        | 'round_no'
-        | 'title'
-        | 'scheduled_at'
-        | 'status'
-        | 'opened_at'
-        | 'closed_at'
-      >
-    >;
-    return rows.map((r) => ({
-      roundId: r.round_id,
-      roundNo: r.round_no,
-      title: r.title,
-      scheduledAt: r.scheduled_at.toISOString(),
-      status: r.status,
-      openedAt: r.opened_at?.toISOString() ?? null,
-      closedAt: r.closed_at?.toISOString() ?? null,
-    }));
-  }
-
-  /** Chi tiết Trip cho trang Trip (web) và app Guide: xe, Round, Guide theo Xe × Round */
-  async tripDetail(
-    tripId: string,
-    user: RoundActor,
-  ): Promise<TripDetailResponse> {
-    if (!isUuid(tripId)) throw new RoundNotFoundException();
-    const [trip] = (await this.db.query(
-      `SELECT t.trip_id, t.name, t.code, t.status, t.sheet_url,
-              to_char(t.start_date, 'YYYY-MM-DD') AS start_date,
-              to_char(t.end_date, 'YYYY-MM-DD') AS end_date,
-              (SELECT count(*)::int FROM trip_passengers p WHERE p.trip_id = t.trip_id) AS passengers,
-              (SELECT count(*)::int FROM trip_passengers p
-                WHERE p.trip_id = t.trip_id AND p.is_joining) AS joining
-         FROM trips t WHERE t.trip_id = $1 AND t.status <> 'DRAFT'`,
-      [tripId],
-    )) as Array<{
-      trip_id: string;
-      name: string;
-      code: string | null;
-      status: TripDetailResponse['status'];
-      sheet_url: string | null;
-      start_date: string | null;
-      end_date: string | null;
-      passengers: number;
-      joining: number;
-    }>;
-    if (!trip) throw new RoundNotFoundException();
-    await this.assertTripAccess(tripId, user);
-
-    const [buses, rounds, guides] = (await Promise.all([
-      this.db.query(
-        `SELECT tb.trip_bus_id, tb.bus_id, tb.bus_code, b.plate_number, b.capacity, b.image_url, tb.note,
-                tb.driver_name, tb.driver_phone
-           FROM trip_buses tb JOIN buses b ON b.bus_id = tb.bus_id
-          WHERE tb.trip_id = $1 ORDER BY tb.bus_code`,
-        [tripId],
-      ),
-      this.db.query(
-        `SELECT round_id, round_no, title, scheduled_at, status, opened_at, closed_at
-           FROM rounds WHERE trip_id = $1 ORDER BY round_no`,
-        [tripId],
-      ),
-      this.db.query(
-        `SELECT rbg.round_id, rbg.trip_bus_id, u.user_id, u.full_name, u.email, u.phone
-           FROM round_bus_guides rbg
-           JOIN rounds r ON r.round_id = rbg.round_id
-           JOIN users u ON u.user_id = rbg.guide_id
-          WHERE r.trip_id = $1`,
-        [tripId],
-      ),
-    ])) as [
-      Array<{
-        trip_bus_id: string;
-        bus_id: string;
-        bus_code: string;
-        plate_number: string;
-        capacity: number;
-        image_url: string | null;
-        note: string | null;
-        driver_name: string | null;
-        driver_phone: string | null;
-      }>,
-      Array<
-        Pick<
-          RoundRow,
-          | 'round_id'
-          | 'round_no'
-          | 'title'
-          | 'scheduled_at'
-          | 'status'
-          | 'opened_at'
-          | 'closed_at'
-        >
-      >,
-      Array<{
-        round_id: string;
-        trip_bus_id: string;
-        user_id: string;
-        full_name: string;
-        email: string;
-        phone: string | null;
-      }>,
-    ];
-
-    return {
-      tripId,
-      name: trip.name,
-      code: trip.code,
-      status: trip.status,
-      startDate: trip.start_date,
-      endDate: trip.end_date,
-      sheetUrl: trip.sheet_url,
-      passengers: trip.passengers,
-      joining: trip.joining,
-      buses: buses.map((b) => ({
-        tripBusId: b.trip_bus_id,
-        busId: b.bus_id,
-        code: b.bus_code,
-        plate: b.plate_number,
-        capacity: b.capacity,
-        note: b.note,
-        imageUrl: b.image_url,
-        driverName: b.driver_name,
-        driverPhone: b.driver_phone,
-      })),
-      rounds: rounds.map((r) => ({
-        roundId: r.round_id,
-        roundNo: r.round_no,
-        title: r.title,
-        scheduledAt: r.scheduled_at.toISOString(),
-        status: r.status,
-        openedAt: r.opened_at?.toISOString() ?? null,
-        closedAt: r.closed_at?.toISOString() ?? null,
-        guides: guides
-          .filter((g) => g.round_id === r.round_id)
-          .map((g) => ({
-            tripBusId: g.trip_bus_id,
-            guideId: g.user_id,
-            fullName: g.full_name,
-            email: g.email,
-            phone: g.phone,
-          })),
-      })),
-    };
-  }
-
-  /** Trip mà Guide được phân công, còn đang diễn ra hoặc sắp diễn ra */
-  async myTrips(userId: string): Promise<MyTripItem[]> {
-    const rows = (await this.db.query(
-      `SELECT t.trip_id, t.name, t.code, t.status,
-              to_char(t.start_date, 'YYYY-MM-DD') AS start_date,
-              to_char(t.end_date, 'YYYY-MM-DD') AS end_date,
-              (SELECT json_build_object('roundId', r.round_id, 'title', r.title, 'roundNo', r.round_no)
-                 FROM rounds r WHERE r.trip_id = t.trip_id AND r.status = 'OPENED' LIMIT 1) AS open_round,
-              (SELECT json_build_object('roundId', r.round_id, 'title', r.title, 'roundNo', r.round_no,
-                                        'scheduledAt', r.scheduled_at)
-                 FROM rounds r WHERE r.trip_id = t.trip_id AND r.status = 'DRAFT'
-                ORDER BY r.scheduled_at, r.round_no LIMIT 1) AS next_round
-         FROM trips t
-        WHERE t.status IN ('READY', 'IN_PROGRESS')
-          AND EXISTS (SELECT 1 FROM round_bus_guides rbg JOIN rounds r ON r.round_id = rbg.round_id
-                       WHERE r.trip_id = t.trip_id AND rbg.guide_id = $1)
-        ORDER BY (t.status = 'IN_PROGRESS') DESC, t.start_date, t.name`,
-      [userId],
-    )) as Array<{
-      trip_id: string;
-      name: string;
-      code: string | null;
-      status: MyTripItem['status'];
-      start_date: string | null;
-      end_date: string | null;
-      open_round: MyTripItem['openRound'];
-      next_round:
-        | (Omit<NonNullable<MyTripItem['nextRound']>, 'scheduledAt'> & {
-            scheduledAt: string;
-          })
-        | null;
-    }>;
-    return rows.map((r) => ({
-      tripId: r.trip_id,
-      name: r.name,
-      code: r.code,
-      status: r.status,
-      startDate: r.start_date,
-      endDate: r.end_date,
-      openRound: r.open_round,
-      nextRound: r.next_round
-        ? {
-            ...r.next_round,
-            scheduledAt: new Date(r.next_round.scheduledAt).toISOString(),
-          }
-        : null,
-    }));
-  }
-
-  /** Admin, hoặc Guide được phân công ở bất kỳ Xe × Round nào của Trip */
-  async canAccessTrip(tripId: string, user: RoundActor): Promise<boolean> {
-    if (user.role === 'ADMIN' || user.role === 'SYSTEM') return true;
-    if (!user.userId) return false;
-    const rows = (await this.db.query(
-      `SELECT 1 FROM round_bus_guides rbg
-         JOIN rounds r ON r.round_id = rbg.round_id
-        WHERE r.trip_id = $1 AND rbg.guide_id = $2
-        LIMIT 1`,
-      [tripId, user.userId],
-    )) as unknown[];
-    return rows.length > 0;
-  }
-
-  private async assertTripAccess(
-    tripId: string,
-    user: RoundActor,
-  ): Promise<void> {
-    if (!(await this.canAccessTrip(tripId, user))) {
-      throw new RoundForbiddenException();
-    }
-  }
-
   /** Round quá giờ cần tự mở: sớm nhất mỗi Trip, trong khoảng ân hạn */
   async findDueRounds(
     now: Date,
@@ -782,18 +401,6 @@ export class RoundsService {
     return row;
   }
 
-  private async loadAttendance(
-    manager: EntityManager | DataSource,
-    roundId: string,
-  ): Promise<AttendanceRow[]> {
-    return (await manager.query(
-      `SELECT trip_passenger_id, assigned_trip_bus_id, actual_trip_bus_id, attendance_status,
-              excuse_reason, final_version, updated_by, updated_at
-         FROM round_attendance WHERE round_id = $1`,
-      [roundId],
-    )) as AttendanceRow[];
-  }
-
   private async publishStatus(
     tripId: string,
     roundId: string,
@@ -812,40 +419,4 @@ export class RoundsService {
       retain: true,
     });
   }
-}
-
-function toState(r: AttendanceRow): PassengerRoundState {
-  return {
-    tripPassengerId: r.trip_passenger_id,
-    assignedTripBusId: r.assigned_trip_bus_id,
-    actualTripBusId: r.actual_trip_bus_id,
-    status: r.attendance_status,
-    excuseReason: r.excuse_reason,
-    version: Number(r.final_version),
-    updatedBy: r.updated_by,
-    updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : null,
-  };
-}
-
-function toEventRow(e: RoundCloseData['events'][number]): EventRow {
-  const ev = e.event as Record<string, unknown>;
-  const str = (v: unknown) => (typeof v === 'string' ? v : null);
-  return {
-    eventId: String(ev.eventId),
-    tripPassengerId: String(ev.tripPassengerId),
-    seq: e.seq,
-    type: String(ev.type),
-    source: str(ev.source) ?? 'MOBILE',
-    baseVersion: Number(ev.baseVersion),
-    appliedVersion: e.appliedVersion,
-    result: e.result,
-    newStatus: str(ev.newAttendanceStatus),
-    excuseReason: str(ev.excuseReason),
-    newAssigned: str(ev.newAssignedTripBusId),
-    newActual: str(ev.newActualTripBusId),
-    isOffline: ev.isOffline === true,
-    createdBy: str(ev.createdBy),
-    clientTs: String(ev.clientTs),
-    serverTs: String(ev.serverTs),
-  };
 }

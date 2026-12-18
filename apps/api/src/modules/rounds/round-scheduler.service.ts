@@ -8,7 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { SchedulerKeys } from '@tour/shared';
 import { RedisService } from '../../common/redis/redis.service.js';
-import { RoundsService, SYSTEM_ACTOR } from './rounds.service.js';
+import { SYSTEM_ACTOR } from '../../common/access/access-actor.js';
+import { RoundsService } from './rounds.service.js';
 
 /**
  * Tự mở Round đúng giờ scheduled_at (quyết định thiết kế: Round tự mở, Admin có thể mở sớm).

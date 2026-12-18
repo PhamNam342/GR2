@@ -2,6 +2,15 @@
 
 Thiết kế gốc: `docs/tour-attendance-project-structure.md` mục 4.1–4.5, `docs/database.md` mục 4.6–4.10.
 
+Code được chia theo trách nhiệm (đọc README này cho cả 4 phần):
+
+| Phần             | Thư mục                                       | Nội dung                                                                   |
+| ---------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| Vòng đời Round   | `modules/rounds/`                             | `RoundsService` (mở, đóng, snapshot), `RoundSchedulerService` (lịch tự mở) |
+| Điểm danh        | `modules/attendance/`                         | `AttendanceCommandHandler` – nhận lệnh MQTT, áp vào Redis                  |
+| Sao lưu khi đóng | `modules/backup/`                             | `RoundBackupService` – ghi `round_attendance`, `round_events`              |
+| Quyền / đọc Trip | `modules/trips/access/`, `trips/trip-query.*` | `TripAccessService`; `GET /trips/:id`, `/trips/:id/rounds`, `/me/trips`    |
+
 ```text
 Admin Web ──REST──▶ RoundsController ──▶ RoundsService ──▶ PostgreSQL (rounds, round_attendance, round_events)
                                              │   ▲
