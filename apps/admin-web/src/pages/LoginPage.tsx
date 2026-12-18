@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import '../login.css';
+import '../styles/login.css';
 import { setAccessToken } from '../lib/api';
 
 type LoginFeedback = { tone: 'error' | 'success'; message: string } | null;

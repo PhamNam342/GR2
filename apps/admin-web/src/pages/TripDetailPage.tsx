@@ -38,7 +38,7 @@ import {
 import '../features/trip-detail/trip-detail.css';
 import '../features/buses/buses.css';
 import { imageVariant } from '../features/buses/api';
-import { formatPhone } from '../features/create-trip/format';
+import { formatPhone, formatYmd } from '../lib/format';
 
 type Round = TripDetailResponse['rounds'][number];
 type Passenger = RoundSnapshotResponse['passengers'][number];
@@ -73,7 +73,6 @@ const time = (iso: string | null) =>
         month: '2-digit',
       })
     : '—';
-const vnDate = (d: string | null) => (d ? d.split('-').reverse().join('/') : '—');
 
 interface Confirm {
   title: string;
@@ -314,7 +313,7 @@ export default function TripDetailPage() {
         title={trip.name}
         subtitle={
           <>
-            {trip.code} · {vnDate(trip.startDate)} – {vnDate(trip.endDate)} · {trip.joining}/
+            {trip.code} · {formatYmd(trip.startDate)} – {formatYmd(trip.endDate)} · {trip.joining}/
             {trip.passengers} khách tham gia · {trip.buses.length} xe · {TRIP_STATUS[trip.status]}
           </>
         }

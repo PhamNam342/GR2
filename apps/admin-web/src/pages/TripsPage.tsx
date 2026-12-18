@@ -17,6 +17,7 @@ import type { TripListItem, TripListResponse, TripListStatus } from '@tour/share
 import { Chip, EmptyState, Notice, PageHeader, StatCard, type Tone } from '../components/ui';
 import { ApiError } from '../lib/api';
 import { listTrips } from '../features/trips-list/api';
+import { formatYmd } from '../lib/format';
 import '../features/create-trip/wizard.css';
 import '../features/trip-detail/trip-detail.css';
 
@@ -39,12 +40,6 @@ const STATUS: Record<TripListStatus, { label: string; tone: Tone | 'info' }> = {
 };
 
 /** "2026-10-20" → "20/10/2026" */
-function vnDate(value: string | null): string {
-  if (!value) return '—';
-  const [y, m, d] = value.slice(0, 10).split('-');
-  return `${d}/${m}/${y}`;
-}
-
 function SkeletonRows() {
   return (
     <>
@@ -276,7 +271,7 @@ export default function TripsPage() {
                       </td>
                       <td>
                         {t.startDate ? (
-                          `${vnDate(t.startDate)} – ${vnDate(t.endDate)}`
+                          `${formatYmd(t.startDate)} – ${formatYmd(t.endDate)}`
                         ) : (
                           <span className="muted">Chưa đặt</span>
                         )}

@@ -28,9 +28,11 @@ import {
   removeBusImage,
   uploadBusImage,
 } from '../features/buses/api';
-import { formatPhone } from '../features/create-trip/format';
+import { formatPhone, formatYmd } from '../lib/format';
 import '../features/trip-detail/trip-detail.css';
 import '../features/buses/buses.css';
+
+const vnDate = (value: string | null) => formatYmd(value, '');
 
 type TripRef = BusListItem['trips'][number];
 type TripStatus = TripRef['status'];
@@ -67,12 +69,6 @@ interface Group {
   key: string;
   trip: TripRef | null;
   rows: Row[];
-}
-
-function vnDate(value: string | null): string {
-  if (!value) return '';
-  const [y, m, d] = value.split('-');
-  return `${d}/${m}/${y}`;
 }
 
 const tripDates = (t: TripRef) =>

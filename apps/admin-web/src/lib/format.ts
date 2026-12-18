@@ -1,4 +1,11 @@
-/** Hàm hiển thị dùng chung cho các bước Tạo Trip */
+/** Hàm định dạng hiển thị dùng chung cho mọi trang Admin Web */
+
+/** "2026-10-15" (hoặc ISO) → "15/10/2026"; rỗng → `empty` */
+export function formatYmd(value: string | null | undefined, empty = '—'): string {
+  if (!value) return empty;
+  const [y, m, d] = value.slice(0, 10).split('-');
+  return `${d}/${m}/${y}`;
+}
 
 /** ISO → "08:30 15/10/2026" theo giờ Việt Nam */
 export function formatDateTime(iso: string | null | undefined): string {
