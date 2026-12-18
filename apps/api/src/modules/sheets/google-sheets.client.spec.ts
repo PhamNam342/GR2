@@ -94,7 +94,14 @@ describe('GoogleSheetsClient', () => {
     expect(result.title).toBe(SAMPLE_TITLE);
     expect(result.tabTitles).toContain('Ghi chú riêng');
     expect(Object.keys(result.values)).toEqual(WANTED);
-    expect(result.values['Xe'][1]).toEqual(['BUS01', '29B-123.45', '45', '']);
+    expect(result.values['Xe'][1]).toEqual([
+      'BUS01',
+      '29B-123.45',
+      '45',
+      '',
+      'Phạm Văn Tài',
+      '0912 345 678',
+    ]);
     expect(calls.map((c) => c.url.hostname)).toEqual([
       'oauth2.googleapis.com',
       'sheets.googleapis.com',

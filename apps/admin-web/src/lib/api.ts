@@ -47,7 +47,10 @@ function refreshAccessToken(): Promise<string | null> {
 async function send(path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  if (init.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
+  // FormData (tải file): để trình duyệt tự đặt multipart/form-data kèm boundary
+  if (init.body && !(init.body instanceof FormData) && !headers.has('content-type')) {
+    headers.set('content-type', 'application/json');
+  }
   return fetch(path, { ...init, headers, credentials: 'include' });
 }
 

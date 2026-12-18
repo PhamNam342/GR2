@@ -38,6 +38,18 @@ describe('parseSheet', () => {
       plate: '30A-345.67',
       capacity: 29,
       note: null,
+      driverName: 'Đỗ Văn Hùng',
+      driverPhone: '0988777666',
+      driverPhoneRaw: null,
+    });
+    expect(data.buses[0]).toMatchObject({
+      driverName: 'Phạm Văn Tài',
+      driverPhone: '0912345678',
+    });
+    // Không có tài xế: trống, không cảnh báo
+    expect(data.buses[1]).toMatchObject({
+      driverName: null,
+      driverPhone: null,
     });
     expect(data.rounds[0]).toMatchObject({
       order: 1,
@@ -130,6 +142,40 @@ describe('parseSheet', () => {
     expect(data.rounds[0].startAt).toBeNull();
     expect(data.buses[0].capacity).toBeNull();
     expect(data.passengers[0].joining).toBe(true);
+  });
+
+  it('Tài xế: cột tùy chọn, nhận tên cột khác ("Lái xe", "SĐT lái xe")', () => {
+    const tabs = cloneTabs();
+    tabs['Xe'] = [
+      ['Mã xe', 'Biển số', 'Sức chứa', 'Lái xe', 'SĐT lái xe'],
+      ['BUS01', '29B-123.45', '45', 'Phạm Văn Tài', '912345678'],
+      ['BUS02', '29B-234.56', '45', 'Lê Tư', '12345'],
+      ['BUS03', '30A-345.67', '29', '', ''],
+    ];
+    const { data } = parseSheet(toRaw(tabs));
+    expect(data.buses[0]).toMatchObject({
+      driverName: 'Phạm Văn Tài',
+      driverPhone: '0912345678',
+    });
+    expect(data.buses[1]).toMatchObject({
+      driverName: 'Lê Tư',
+      driverPhone: null,
+      driverPhoneRaw: '12345',
+    });
+
+    // Sheet cũ không có cột tài xế vẫn đọc được
+    tabs['Xe'] = [
+      ['Mã xe', 'Biển số', 'Sức chứa'],
+      ['BUS01', '29B-123.45', '45'],
+      ['BUS02', '29B-234.56', '45'],
+      ['BUS03', '30A-345.67', '29'],
+    ];
+    const old = parseSheet(toRaw(tabs));
+    expect(old.issues).toEqual([]);
+    expect(old.data.buses[0]).toMatchObject({
+      driverName: null,
+      driverPhone: null,
+    });
   });
 
   it('Phân công: tiêu đề cột theo tên Round hoặc "Round N"', () => {

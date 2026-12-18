@@ -217,6 +217,8 @@ export default function ManualEntryPage() {
         plate: '',
         capacity: '45',
         note: '',
+        driverName: '',
+        driverPhone: '',
       };
       return { ...m, buses: [...m.buses, bus] };
     });
@@ -493,7 +495,9 @@ export default function ManualEntryPage() {
                     <th style={{ width: 130 }}>Mã xe</th>
                     <th style={{ width: 170 }}>Biển số</th>
                     <th style={{ width: 110 }}>Sức chứa</th>
-                    <th style={{ width: 110 }}>Đã xếp</th>
+                    <th style={{ width: 90 }}>Đã xếp</th>
+                    <th style={{ width: 190 }}>Tài xế</th>
+                    <th style={{ width: 150 }}>SĐT tài xế</th>
                     <th>Ghi chú</th>
                     <th style={{ width: 52 }} aria-label="Xóa" />
                   </tr>
@@ -552,8 +556,30 @@ export default function ManualEntryPage() {
                         <td>
                           <input
                             className="cell-input"
+                            value={b.driverName ?? ''}
+                            maxLength={100}
+                            placeholder="Họ tên tài xế"
+                            aria-label={`Tài xế ${code}`}
+                            onChange={e => updateBus(b.id, { driverName: e.target.value })}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            className={`cell-input ${
+                              normalizePhone(b.driverPhone ?? '').raw ? 'is-error' : ''
+                            }`}
+                            value={b.driverPhone ?? ''}
+                            inputMode="tel"
+                            placeholder="09xx xxx xxx"
+                            aria-label={`SĐT tài xế ${code}`}
+                            onChange={e => updateBus(b.id, { driverPhone: e.target.value })}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            className="cell-input"
                             value={b.note}
-                            placeholder="Tài xế, SĐT tài xế…"
+                            placeholder="Ghi chú"
                             aria-label={`Ghi chú ${code}`}
                             onChange={e => updateBus(b.id, { note: e.target.value })}
                           />

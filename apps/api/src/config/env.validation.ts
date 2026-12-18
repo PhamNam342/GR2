@@ -88,6 +88,22 @@ export const envSchema = z
 
     // Express "trust proxy" (mặc định chỉ tin proxy trong mạng nội bộ như Nginx trong Docker)
     TRUST_PROXY: z.string().optional(),
+    // Ảnh xe: lưu đĩa (UPLOAD_DIR) hoặc Cloudinary (modules/buses/README.md)
+    UPLOAD_DIR: z.string().optional(),
+    IMAGE_STORAGE: z.enum(['local', 'cloudinary']).optional(),
+    CLOUDINARY_URL: z
+      .string()
+      .regex(
+        /^cloudinary:\/\/[^:]+:[^@]+@.+$/,
+        'Dạng cloudinary://<api_key>:<api_secret>@<cloud_name>',
+      )
+      .optional()
+      .or(z.literal('')),
+    CLOUDINARY_CLOUD_NAME: z.string().optional(),
+    CLOUDINARY_API_KEY: z.string().optional(),
+    CLOUDINARY_API_SECRET: z.string().optional(),
+    CLOUDINARY_FOLDER: z.string().optional(),
+    CLOUDINARY_MAX_WIDTH: z.coerce.number().int().positive().optional(),
 
     // Google service account đọc Sheet (modules/sheets/README.md mục 3)
     GOOGLE_SA_EMAIL: z.string().optional(),
@@ -103,6 +119,23 @@ export const envSchema = z
   })
   .passthrough() // Cho phép các biến phụ khác nếu có
   .superRefine((env, ctx) => {
+    // Chọn Cloudinary thì phải đủ khóa (không thì tải ảnh lỗi lúc chạy)
+    if (
+      env.IMAGE_STORAGE === 'cloudinary' &&
+      !env.CLOUDINARY_URL &&
+      !(
+        env.CLOUDINARY_CLOUD_NAME &&
+        env.CLOUDINARY_API_KEY &&
+        env.CLOUDINARY_API_SECRET
+      )
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['IMAGE_STORAGE'],
+        message:
+          'IMAGE_STORAGE=cloudinary cần CLOUDINARY_URL hoặc đủ CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET',
+      });
+    }
     // Không cho chạy production với secret mặc định công khai trong mã nguồn
     if (env.NODE_ENV !== 'production') return;
     for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'] as const) {

@@ -91,7 +91,9 @@ const PASSENGER_COLUMNS: ColumnSpec<
   },
 ];
 
-const BUS_COLUMNS: ColumnSpec<'code' | 'plate' | 'capacity' | 'note'>[] = [
+const BUS_COLUMNS: ColumnSpec<
+  'code' | 'plate' | 'capacity' | 'note' | 'driverName' | 'driverPhone'
+>[] = [
   {
     key: 'code',
     label: 'Mã xe',
@@ -114,6 +116,31 @@ const BUS_COLUMNS: ColumnSpec<'code' | 'plate' | 'capacity' | 'note'>[] = [
     key: 'note',
     label: 'Ghi chú',
     aliases: ['ghi chú', 'note'],
+    required: false,
+  },
+  {
+    key: 'driverName',
+    label: 'Tài xế',
+    aliases: [
+      'tài xế',
+      'lái xe',
+      'họ tên tài xế',
+      'tên tài xế',
+      'tài xế lái xe',
+    ],
+    required: false,
+  },
+  {
+    key: 'driverPhone',
+    label: 'SĐT tài xế',
+    aliases: [
+      'sđt tài xế',
+      'sdt tài xế',
+      'số điện thoại tài xế',
+      'điện thoại tài xế',
+      'sđt lái xe',
+      'số điện thoại lái xe',
+    ],
     required: false,
   },
 ];
@@ -261,12 +288,16 @@ function parseBuses(
           message: `Sức chứa "${capacityText}" không phải số nguyên dương, bỏ qua`,
         });
       }
+      const driverPhone = normalizePhone(get('driverPhone'));
       return {
         row,
         code: cleanCode(get('code')) ?? '',
         plate: cleanText(get('plate')),
         capacity,
         note: cleanText(get('note')),
+        driverName: cleanText(get('driverName')),
+        driverPhone: driverPhone.phone,
+        driverPhoneRaw: driverPhone.valid ? null : driverPhone.raw,
       };
     },
   );

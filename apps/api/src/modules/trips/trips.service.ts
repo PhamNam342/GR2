@@ -664,6 +664,8 @@ export class TripsService {
         busId: busIdByPlate.get(plates[i]) as string,
         busCode: b.code,
         note: b.note,
+        driverName: b.driverName ?? null,
+        driverPhone: b.driverPhone ?? null,
       };
     });
     await insertChunks(manager, TripBus, tripBusRows);

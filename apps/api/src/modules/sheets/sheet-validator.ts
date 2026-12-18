@@ -21,6 +21,7 @@ export const FIELD_MAX = {
   plate: 20,
   roundName: 100,
   guideName: 100,
+  driverName: 100,
   email: 255,
   note: 255,
 } as const;
@@ -68,6 +69,14 @@ export function validateSheet(
     const at = (column: string) => ({ tab: T.buses, row: bus.row, column });
     tooLong(bus.code, FIELD_MAX.busCode, at('Mã xe'));
     tooLong(bus.note, FIELD_MAX.note, at('Ghi chú'));
+    tooLong(bus.driverName ?? null, FIELD_MAX.driverName, at('Tài xế'));
+    if (bus.driverPhoneRaw) {
+      warn({
+        code: 'BUS_DRIVER_PHONE_INVALID',
+        ...at('SĐT tài xế'),
+        message: `${bus.code || `Dòng ${bus.row}`}: SĐT tài xế "${bus.driverPhoneRaw}" không hợp lệ, bỏ qua`,
+      });
+    }
     const plate = normalizePlate(bus.plate);
     if (!plate) {
       error({

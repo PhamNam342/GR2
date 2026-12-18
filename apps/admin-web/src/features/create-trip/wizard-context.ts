@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { normalizePhone } from './manual-checks';
 import type {
   SheetAssignment,
   SheetGuide,
@@ -41,6 +42,9 @@ export interface ManualBus {
   /** chữ số; trống khi chưa nhập */
   capacity: string;
   note: string;
+  /** Tài xế (tùy chọn) – nháp cũ có thể chưa có */
+  driverName?: string;
+  driverPhone?: string;
 }
 
 export interface ManualData {
@@ -127,6 +131,9 @@ export function wizardData(state: WizardState): SheetPreviewData {
         plate: b.plate.trim() || null,
         capacity: Number.isFinite(capacity) && capacity > 0 ? capacity : null,
         note: b.note.trim() || null,
+        driverName: b.driverName?.trim() || null,
+        driverPhone: normalizePhone(b.driverPhone ?? '').phone,
+        driverPhoneRaw: normalizePhone(b.driverPhone ?? '').raw,
       };
     }),
     rounds: manual.rounds.map((r, i) => ({

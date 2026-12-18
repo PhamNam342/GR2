@@ -1,6 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  Image,
   Linking,
   Pressable,
   RefreshControl,
@@ -12,8 +13,10 @@ import {
 import type { TripDetailResponse } from '@tour/shared';
 import { Banner, Card, Chip, EmptyState } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
+import { API_URL } from '../../lib/config';
 import { colors } from '../../lib/theme';
 import { formatDate, formatTime, useCachedFetch } from '../../lib/use-fetch';
+import { useTripRoundStatus } from '../../lib/use-trip-status';
 
 const ROUND_TONE = { DRAFT: 'neutral', OPENED: 'success', CLOSED: 'brand' } as const;
 const ROUND_LABEL = { DRAFT: 'Chưa mở', OPENED: 'Đang mở', CLOSED: 'Đã đóng' } as const;
@@ -29,6 +32,14 @@ export default function TripScreen() {
     stale,
     reload,
   } = useCachedFetch<TripDetailResponse>(tripId ? `/api/trips/${tripId}` : null);
+
+  // Round mở / đóng (Admin hoặc lịch tự mở) → tải lại để hiện ngay, không cần kéo làm mới
+  useTripRoundStatus(tripId ? [tripId] : [], msgs => {
+    const changed = msgs.some(
+      m => trip?.rounds.find(r => r.roundId === m.roundId)?.status !== m.status,
+    );
+    if (changed) void reload();
+  });
 
   if (!trip) {
     return error ? <EmptyState icon="wifi-off" title="Không tải được chuyến" text={error} /> : null;
@@ -92,13 +103,38 @@ export default function TripScreen() {
       <Card style={{ paddingVertical: 4 }}>
         {trip.buses.map((b, i) => (
           <View key={b.tripBusId} style={[s.bus, i > 0 && s.divider]}>
+            {b.imageUrl ? (
+              <Image
+                source={{ uri: busImageUri(b.imageUrl) }}
+                style={s.busImage}
+                accessibilityLabel={`Ảnh xe ${b.code}`}
+              />
+            ) : (
+              <View style={[s.busImage, s.busImageEmpty]}>
+                <Feather name="truck" size={18} color={colors.text3} />
+              </View>
+            )}
             <View style={{ flex: 1 }}>
               <Text style={s.busCode}>
                 {b.code} <Text style={s.meta}>· {b.plate}</Text>
               </Text>
+              <Text style={s.meta}>
+                {b.capacity} chỗ
+                {b.driverName ? ` · Tài xế ${b.driverName}` : ''}
+              </Text>
               {b.note ? <Text style={s.meta}>{b.note}</Text> : null}
             </View>
-            <Text style={s.meta}>{b.capacity} chỗ</Text>
+            {b.driverPhone ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Gọi tài xế ${b.driverName ?? b.code}`}
+                hitSlop={8}
+                style={s.callBtn}
+                onPress={() => void Linking.openURL(`tel:${b.driverPhone}`)}
+              >
+                <Feather name="phone" size={16} color={colors.brand} />
+              </Pressable>
+            ) : null}
           </View>
         ))}
       </Card>
@@ -167,6 +203,16 @@ const s = StyleSheet.create({
   roundTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   bus: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 8 },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
+  busImage: { width: 56, height: 42, borderRadius: 8, backgroundColor: colors.border },
+  busImageEmpty: { alignItems: 'center', justifyContent: 'center' },
+  callBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.brandSoft,
+  },
   busCode: { fontSize: 15, fontWeight: '600', color: colors.text },
   call: {
     width: 40,
@@ -177,3 +223,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+/** Ảnh Cloudinary là URL đầy đủ (thêm bản thu nhỏ); ảnh lưu trên API là đường dẫn tương đối */
+function busImageUri(url: string): string {
+  if (url.includes('res.cloudinary.com/')) {
+    return url.replace('/image/upload/', '/image/upload/c_fill,w_160,h_120,f_auto,q_auto/');
+  }
+  return /^https?:\/\//.test(url) ? url : `${API_URL}${url}`;
+}

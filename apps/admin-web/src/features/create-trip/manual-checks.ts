@@ -56,6 +56,9 @@ export function checkManual(manual: ManualData, data: SheetPreviewData): LocalIs
       const p = normalizePlate(b.plate);
       plates.set(p, (plates.get(p) ?? 0) + 1);
     }
+    if ((b.driverName ?? '').trim().length > 100) error(`${label}: tên tài xế tối đa 100 ký tự`);
+    if (normalizePhone(b.driverPhone ?? '').raw)
+      error(`${label}: SĐT tài xế không đúng định dạng (10 số, bắt đầu bằng 0)`);
     const cap = Number(b.capacity);
     if (!b.capacity.trim()) error(`${label}: chưa nhập sức chứa`);
     else if (!Number.isInteger(cap) || cap <= 0 || cap > 1000)

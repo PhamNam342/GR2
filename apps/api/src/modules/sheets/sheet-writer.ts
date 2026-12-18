@@ -46,12 +46,14 @@ export function buildTripSheetTabs(data: SheetPreviewData): SheetTabValues[] {
   ];
 
   const busRows: string[][] = [
-    ['Mã xe', 'Biển số', 'Sức chứa', 'Ghi chú'],
+    ['Mã xe', 'Biển số', 'Sức chứa', 'Ghi chú', 'Tài xế', 'SĐT tài xế'],
     ...buses.map((b) => [
       b.code,
       b.plate ?? '',
       b.capacity === null ? '' : String(b.capacity),
       b.note ?? '',
+      b.driverName ?? '',
+      b.driverPhone ?? '',
     ]),
   ];
 

@@ -44,10 +44,10 @@ export function sampleTabs(): Record<string, string[][]> {
       ],
     ],
     Xe: [
-      ['Mã xe', 'Biển số', 'Sức chứa', 'Ghi chú'],
-      ['BUS01', '29B-123.45', '45', ''],
-      ['BUS02', '29B-234.56', '45', ''],
-      ['BUS03', '30A-345.67', '29', ''],
+      ['Mã xe', 'Biển số', 'Sức chứa', 'Ghi chú', 'Tài xế', 'SĐT tài xế'],
+      ['BUS01', '29B-123.45', '45', '', 'Phạm Văn Tài', '0912 345 678'],
+      ['BUS02', '29B-234.56', '45', '', '', ''],
+      ['BUS03', '30A-345.67', '29', '', 'Đỗ Văn Hùng', '+84 988 777 666'],
     ],
     Round: [
       ['Thứ tự', 'Tên', 'Thời gian', 'Ghi chú'],

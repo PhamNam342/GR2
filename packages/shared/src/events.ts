@@ -112,10 +112,16 @@ export interface TripDetailResponse {
   joining: number;
   buses: Array<{
     tripBusId: string;
+    /** Xe trong danh mục (ảnh xe gắn theo xe, dùng chung giữa các Trip) */
+    busId: string;
     code: string;
     plate: string;
     capacity: number;
     note: string | null;
+    /** Ảnh xe (Cloudinary hoặc /api/uploads/…); null nếu chưa có */
+    imageUrl: string | null;
+    driverName: string | null;
+    driverPhone: string | null;
   }>;
   rounds: Array<{
     roundId: string;
@@ -149,3 +155,34 @@ export interface MyTripItem {
   /** Round sắp tới gần nhất chưa mở */
   nextRound: { roundId: string; title: string; roundNo: number; scheduledAt: string } | null;
 }
+
+/** Một xe trong danh mục (GET /api/buses) – xe dùng lại giữa các Trip, ảnh gắn theo biển số */
+export interface BusListItem {
+  busId: string;
+  plate: string;
+  capacity: number;
+  imageUrl: string | null;
+  createdAt: string;
+  /** Các Trip đã dùng xe này, Trip mới nhất trước */
+  trips: Array<{
+    tripId: string;
+    tripBusId: string;
+    busCode: string;
+    driverName: string | null;
+    driverPhone: string | null;
+    code: string | null;
+    name: string;
+    status: TripDetailResponse['status'];
+    startDate: string | null;
+    endDate: string | null;
+  }>;
+}
+
+export interface BusListResponse {
+  items: BusListItem[];
+  counts: { total: number; withImage: number; inActiveTrips: number };
+}
+
+/** Ảnh xe: định dạng và dung lượng tối đa (API kiểm tra lại) */
+export const BUS_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const BUS_IMAGE_MAX_BYTES = 5 * 1024 * 1024;

@@ -161,6 +161,32 @@ describe('validateSheet', () => {
     ]);
   });
 
+  it('tài xế: SĐT sai → CẢNH BÁO (bỏ qua SĐT); tên quá dài → LỖI', () => {
+    const data = sampleData((t) => {
+      t['Xe'][1][5] = '123';
+      t['Xe'][3][4] = 'T'.repeat(101);
+    });
+    const issues = validateSheet(data, TRIP);
+    expect(issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          severity: 'WARNING',
+          code: 'BUS_DRIVER_PHONE_INVALID',
+          tab: 'Xe',
+          row: 2,
+          column: 'SĐT tài xế',
+        }),
+        expect.objectContaining({
+          severity: 'ERROR',
+          code: 'FIELD_TOO_LONG',
+          row: 4,
+          column: 'Tài xế',
+        }),
+      ]),
+    );
+    expect(data.buses[0].driverPhone).toBeNull();
+  });
+
   it('khách tham gia vượt sức chứa → CẢNH BÁO (không tính người không tham gia)', () => {
     const data = sampleData((t) => (t['Xe'][3][2] = '2')); // BUS03: P005, P009 tham gia, P010 không
     expect(codesOf(data)).not.toContain('BUS_OVER_CAPACITY');

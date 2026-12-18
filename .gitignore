@@ -41,3 +41,7 @@ temp/
 
 # Redis ghi file dump khi chạy local
 dump.rdb
+
+# Ảnh xe tải lên (UPLOAD_DIR)
+apps/api/uploads/
+uploads/

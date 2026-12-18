@@ -12,6 +12,7 @@ import { SheetsModule } from './modules/sheets/sheets.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RoundsModule } from './modules/rounds/rounds.module.js';
+import { BusesModule } from './modules/buses/buses.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { RoundsModule } from './modules/rounds/rounds.module.js';
     TripsModule,
     RealtimeModule,
     RoundsModule,
+    BusesModule,
   ],
 })
 export class AppModule {}

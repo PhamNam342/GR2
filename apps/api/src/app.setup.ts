@@ -1,4 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { UPLOAD_URL_PREFIX, uploadDir } from './modules/buses/upload-dir.js';
 
 /**
  * Cấu hình HTTP dùng chung cho main.ts và integration test (để test chạy giống production).
@@ -16,4 +17,15 @@ export function configureHttpApp(app: NestExpressApplication): void {
 
   // Toàn bộ REST API đều bắt đầu bằng tiền tố /api
   app.setGlobalPrefix('api');
+
+  // File tải lên (ảnh xe) – tên file ngẫu nhiên, đổi ảnh là đổi tên → cache lâu được
+  app.useStaticAssets(uploadDir(), {
+    prefix: `${UPLOAD_URL_PREFIX}/`,
+    maxAge: '30d',
+    immutable: true,
+    index: false,
+    dotfiles: 'deny',
+    fallthrough: false,
+    setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+  });
 }

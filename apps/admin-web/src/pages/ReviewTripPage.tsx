@@ -271,8 +271,10 @@ export default function ReviewTripPage() {
                   return (
                     <div key={b.code} className="pill-row">
                       <span className="ui-strong">{b.code}</span>
-                      <span className="muted" style={{ flex: 1 }}>
+                      <span className="muted" style={{ flex: 1, minWidth: 0 }}>
                         {b.plate ?? '—'}
+                        {b.driverName && ` · ${b.driverName}`}
+                        {b.driverPhone && ` · ${formatPhone(b.driverPhone)}`}
                       </span>
                       <span className={over ? 'text-warning' : 'muted'}>
                         {count}

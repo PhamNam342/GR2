@@ -167,8 +167,11 @@ export class TripSheetService {
           plate: string;
           capacity: number;
           note: string | null;
+          driver_name: string | null;
+          driver_phone: string | null;
         }>(`
-          SELECT tb.bus_code AS code, b.plate_number AS plate, b.capacity, tb.note
+          SELECT tb.bus_code AS code, b.plate_number AS plate, b.capacity, tb.note,
+                 tb.driver_name, tb.driver_phone
           FROM trip_buses tb JOIN buses b ON b.bus_id = tb.bus_id
           WHERE tb.trip_id = $1
           ORDER BY tb.bus_code`),
@@ -241,6 +244,8 @@ export class TripSheetService {
         plate: b.plate,
         capacity: Number(b.capacity),
         note: b.note,
+        driverName: b.driver_name,
+        driverPhone: b.driver_phone,
       })),
       rounds: rounds.map((r, i) => ({
         row: i + 2,

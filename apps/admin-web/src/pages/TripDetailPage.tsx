@@ -35,6 +35,9 @@ import {
   openRound,
 } from '../features/trip-detail/api';
 import '../features/trip-detail/trip-detail.css';
+import '../features/buses/buses.css';
+import { imageVariant } from '../features/buses/api';
+import { formatPhone } from '../features/create-trip/format';
 
 type Round = TripDetailResponse['rounds'][number];
 type Passenger = RoundSnapshotResponse['passengers'][number];
@@ -95,8 +98,15 @@ export default function TripDetailPage() {
   const [busy, setBusy] = useState(false);
   const [highlight, setHighlight] = useState<Record<string, number>>({});
   const lastSeq = useRef(0);
+  // Round đang chọn (ref) để bỏ kết quả tải về muộn của Round khác
+  const selectedRef = useRef<string | null>(null);
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
+  const openRoundRef = useRef<string | null>(null);
 
   const applyTrip = useCallback((detail: TripDetailResponse) => {
+    openRoundRef.current = detail.rounds.find(r => r.status === 'OPENED')?.roundId ?? null;
     setTrip(detail);
     setError(null);
     setSelected(
@@ -123,6 +133,8 @@ export default function TripDetailPage() {
     (roundId: string) =>
       getRoundSnapshot(roundId)
         .then(snap => {
+          // Đã chuyển sang Round khác trong lúc chờ → bỏ, tránh ghi đè danh sách Round mới
+          if (snap.roundId !== selectedRef.current) return;
           lastSeq.current = snap.lastSeq;
           setSnapshot(snap);
         })
@@ -152,12 +164,22 @@ export default function TripDetailPage() {
     (topic, body) => {
       if (topic.endsWith('/status')) {
         const msg = body as RoundStatusMessage;
+        // Đang xem Round vừa mở trước đó (hoặc chưa chọn) mà có Round khác mở → theo Round mới
+        if (
+          msg.type === 'ROUND_OPENED' &&
+          msg.roundId !== selectedRef.current &&
+          (selectedRef.current === null || selectedRef.current === openRoundRef.current)
+        ) {
+          selectedRef.current = msg.roundId;
+          setSelected(msg.roundId);
+        } else if (msg.roundId === selectedRef.current) {
+          void loadSnapshot(msg.roundId);
+        }
         void loadTrip();
-        if (msg.roundId === selected) void loadSnapshot(msg.roundId);
         return;
       }
       const ev = body as AttendanceEventMessage;
-      if (ev.roundId !== selected || !ev.state || ev.result === 'REJECTED') return;
+      if (ev.roundId !== selectedRef.current || !ev.state || ev.result === 'REJECTED') return;
       // Bỏ lỡ Event (mất kết nối) → tải lại toàn bộ
       if (ev.roundSeq > lastSeq.current + 1) {
         void loadSnapshot(ev.roundId);
@@ -218,6 +240,7 @@ export default function TripDetailPage() {
       run: async () => {
         await openRound(r.roundId, Boolean(other));
         setFlash({ tone: 'success', text: `Đã mở ${r.title}` });
+        selectedRef.current = r.roundId;
         setSelected(r.roundId);
       },
     });
@@ -252,7 +275,7 @@ export default function TripDetailPage() {
       await confirm.run();
       setConfirm(null);
       await loadTrip();
-      if (selected) await loadSnapshot(selected);
+      if (selectedRef.current) await loadSnapshot(selectedRef.current);
     } catch (err) {
       setFlash({
         tone: 'error',
@@ -286,6 +309,7 @@ export default function TripDetailPage() {
   return (
     <div className="ui-page">
       <PageHeader
+        showTitle
         title={trip.name}
         subtitle={
           <>
@@ -447,6 +471,13 @@ export default function TripDetailPage() {
                       title={guide ? `Guide: ${guide.fullName}` : 'Chưa có Guide'}
                       onClick={() => setBusFilter(b.tripBusId)}
                     >
+                      {b.imageUrl && (
+                        <img
+                          className="bus-thumb"
+                          src={imageVariant(b.imageUrl, 'c_fill,w_48,h_48')}
+                          alt=""
+                        />
+                      )}
                       {b.code}{' '}
                       <span className="muted">
                         {marked}/{need}
@@ -510,6 +541,36 @@ export default function TripDetailPage() {
                   ) : (
                     <span className="text-warning">Xe này chưa có Guide trong {round.title}</span>
                   );
+                })()}
+                {(() => {
+                  const bus = busById.get(busFilter);
+                  return bus ? (
+                    <>
+                      <span className="muted">·</span>
+                      {bus.driverName || bus.driverPhone ? (
+                        <span>
+                          Tài xế <strong>{bus.driverName ?? '(chưa có tên)'}</strong>
+                          {bus.driverPhone && (
+                            <>
+                              {' '}
+                              <a href={`tel:${bus.driverPhone}`} className="link-button">
+                                {formatPhone(bus.driverPhone)}
+                              </a>
+                            </>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="muted">Chưa có tài xế</span>
+                      )}
+                      <Link
+                        to={`/buses?bus=${bus.busId}&trip=${tripId}`}
+                        className="link-button"
+                        style={{ marginLeft: 'auto' }}
+                      >
+                        {bus.imageUrl ? 'Xem / đổi ảnh xe' : 'Thêm ảnh xe'} {bus.plate}
+                      </Link>
+                    </>
+                  ) : null;
                 })()}
               </div>
             )}

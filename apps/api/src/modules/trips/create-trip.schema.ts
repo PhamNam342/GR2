@@ -1,7 +1,12 @@
 import type { CreateTripRequest } from '@tour/shared';
 import { z } from 'zod';
 import { SHEET_LIMITS } from '../sheets/sheet-parser.js';
-import { cleanCode, cleanEmail, cleanText } from '../sheets/sheet-text.util.js';
+import {
+  cleanCode,
+  cleanEmail,
+  cleanText,
+  normalizePhone,
+} from '../sheets/sheet-text.util.js';
 
 /**
  * Kiểm tra HÌNH DẠNG body của POST /api/trips (kiểu, độ dài tối đa thô, số dòng).
@@ -46,13 +51,28 @@ const passenger = z.object({
     .transform((v) => [...new Set(v ?? [])].sort((a, b) => a - b)),
 });
 
-const bus = z.object({
-  row,
-  code: code(100),
-  plate: optionalText(100),
-  capacity: z.number().int().positive().max(1000).nullable(),
-  note: optionalText(1000),
-});
+const bus = z
+  .object({
+    row,
+    code: code(100),
+    plate: optionalText(100),
+    capacity: z.number().int().positive().max(1000).nullable(),
+    note: optionalText(1000),
+    // Tài xế (tùy chọn; nháp cũ không có các trường này)
+    driverName: optionalText(300),
+    driverPhone: optionalText(30),
+    driverPhoneRaw: optionalText(100).optional(),
+  })
+  // SĐT tài xế chuẩn hóa lại ở server; sai định dạng → bỏ, giữ giá trị gốc để cảnh báo
+  .transform((b) => {
+    const raw = b.driverPhone ?? b.driverPhoneRaw ?? null;
+    const phone = normalizePhone(raw ?? undefined);
+    return {
+      ...b,
+      driverPhone: phone.phone,
+      driverPhoneRaw: phone.valid ? null : phone.raw,
+    };
+  });
 
 const round = z.object({
   row,

@@ -4,15 +4,30 @@ import type { LucideIcon } from 'lucide-react';
 
 /** Thành phần giao diện dùng chung theo Figma "Design system v2" (styles/admin-ui.css) */
 
+/**
+ * Đầu trang. Tên trang đã có trên thanh trên cùng (TopBar) nên mặc định không hiện tiêu đề /
+ * mô tả – chỉ giữ hàng nút bên phải (nếu có). `showTitle` cho trang mà tiêu đề là dữ liệu
+ * (vd. tên Trip ở trang chi tiết). Tiêu đề vẫn có cho trình đọc màn hình.
+ */
 export function PageHeader({
   title,
   subtitle,
   actions,
+  showTitle = false,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  showTitle?: boolean;
 }) {
+  if (!showTitle) {
+    return (
+      <>
+        <h1 className="sr-only">{title}</h1>
+        {actions && <header className="ui-page-head ui-page-head-actions">{actions}</header>}
+      </>
+    );
+  }
   return (
     <header className="ui-page-head">
       <div className="ui-page-head-text">

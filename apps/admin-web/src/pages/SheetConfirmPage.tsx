@@ -149,6 +149,23 @@ export default function SheetConfirmPage() {
       },
       align: 'right',
     },
+    {
+      label: 'Tài xế',
+      render: b =>
+        b.driverName || b.driverPhone || b.driverPhoneRaw ? (
+          <>
+            {b.driverName ?? '—'}
+            {(b.driverPhone || b.driverPhoneRaw) && (
+              <span className={b.driverPhoneRaw ? 'text-warning' : 'muted'}>
+                {' · '}
+                {b.driverPhone ? formatPhone(b.driverPhone) : b.driverPhoneRaw}
+              </span>
+            )}
+          </>
+        ) : (
+          '—'
+        ),
+    },
     { label: 'Ghi chú', render: b => b.note ?? '—' },
   ];
 

@@ -7,12 +7,25 @@ import { useAuth } from '../lib/auth';
 import { realtime } from '../lib/realtime';
 import { colors, radius } from '../lib/theme';
 import { formatDate, formatTime, useCachedFetch } from '../lib/use-fetch';
+import { useTripRoundStatus } from '../lib/use-trip-status';
 
 /** Danh sách chuyến được phân công (Figma: Guide app / Chuyến của tôi) */
 export default function MyTrips() {
   const router = useRouter();
   const { user, signOut } = useAuth();
   const { data, error, loading, stale, reload } = useCachedFetch<MyTripItem[]>('/api/me/trips');
+
+  // Round mở / đóng → cập nhật lối tắt "Round đang mở" ngay
+  useTripRoundStatus(
+    (data ?? []).map(t => t.tripId),
+    msgs => {
+      const changed = msgs.some(m => {
+        const open = data?.find(t => t.tripId === m.tripId)?.openRound?.roundId ?? null;
+        return m.type === 'ROUND_OPENED' ? open !== m.roundId : open === m.roundId;
+      });
+      if (changed) void reload();
+    },
+  );
 
   function confirmSignOut() {
     Alert.alert('Đăng xuất?', 'Các thao tác chưa gửi được sẽ vẫn lưu trên máy này.', [

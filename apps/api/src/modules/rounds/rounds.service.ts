@@ -584,7 +584,8 @@ export class RoundsService {
 
     const [buses, rounds, guides] = (await Promise.all([
       this.db.query(
-        `SELECT tb.trip_bus_id, tb.bus_code, b.plate_number, b.capacity, tb.note
+        `SELECT tb.trip_bus_id, tb.bus_id, tb.bus_code, b.plate_number, b.capacity, b.image_url, tb.note,
+                tb.driver_name, tb.driver_phone
            FROM trip_buses tb JOIN buses b ON b.bus_id = tb.bus_id
           WHERE tb.trip_id = $1 ORDER BY tb.bus_code`,
         [tripId],
@@ -605,10 +606,14 @@ export class RoundsService {
     ])) as [
       Array<{
         trip_bus_id: string;
+        bus_id: string;
         bus_code: string;
         plate_number: string;
         capacity: number;
+        image_url: string | null;
         note: string | null;
+        driver_name: string | null;
+        driver_phone: string | null;
       }>,
       Array<
         Pick<
@@ -644,10 +649,14 @@ export class RoundsService {
       joining: trip.joining,
       buses: buses.map((b) => ({
         tripBusId: b.trip_bus_id,
+        busId: b.bus_id,
         code: b.bus_code,
         plate: b.plate_number,
         capacity: b.capacity,
         note: b.note,
+        imageUrl: b.image_url,
+        driverName: b.driver_name,
+        driverPhone: b.driver_phone,
       })),
       rounds: rounds.map((r) => ({
         roundId: r.round_id,

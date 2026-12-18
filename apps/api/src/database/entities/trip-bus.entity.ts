@@ -18,4 +18,11 @@ export class TripBus {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   note!: string | null;
+
+  /** Tài xế trong chuyến này (tùy chọn) */
+  @Column({ type: 'varchar', length: 100, nullable: true, name: 'driver_name' })
+  driverName!: string | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true, name: 'driver_phone' })
+  driverPhone!: string | null;
 }

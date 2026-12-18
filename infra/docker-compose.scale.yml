@@ -8,6 +8,10 @@ services:
       DATABASE_URL: postgres://tour:tour@postgres:5432/tour
       REDIS_URL: redis://redis:6379
       MQTT_URL: mqtt://emqx:1883
+      # Ảnh xe: mọi bản API dùng chung một thư mục
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads_data:/data/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,3 +35,6 @@ services:
     depends_on:
       - api
       - emqx
+
+volumes:
+  uploads_data:

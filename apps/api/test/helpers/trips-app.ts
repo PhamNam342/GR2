@@ -13,6 +13,7 @@ import { TripsModule } from '../../src/modules/trips/trips.module.js';
 import { UsersModule } from '../../src/modules/users/users.module.js';
 import { RealtimeModule } from '../../src/modules/realtime/realtime.module.js';
 import { RoundsModule } from '../../src/modules/rounds/rounds.module.js';
+import { BusesModule } from '../../src/modules/buses/buses.module.js';
 import { PG_TEST_URL } from './postgres.js';
 
 /**
@@ -44,6 +45,7 @@ export async function createTripsTestApp(
       UsersModule,
       AuthModule,
       TripsModule,
+      BusesModule,
       // Mở / đóng Round + MQTT – chỉ khi test cần (cần broker MQTT)
       ...(options.rounds ? [RealtimeModule, RoundsModule] : []),
     ],

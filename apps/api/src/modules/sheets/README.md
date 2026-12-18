@@ -125,14 +125,15 @@ Một Sheet cho một Trip, gồm **5 tab** với tên cố định. Dòng 1 là
 
 ### Tab `Xe`
 
-| Mã xe | Biển số    | Sức chứa | Ghi chú |
-| ----- | ---------- | -------- | ------- |
-| BUS01 | 29B-123.45 | 45       |         |
-| BUS03 | 30A-345.67 | 29       |         |
+| Mã xe | Biển số    | Sức chứa | Ghi chú | Tài xế       | SĐT tài xế   |
+| ----- | ---------- | -------- | ------- | ------------ | ------------ |
+| BUS01 | 29B-123.45 | 45       |         | Phạm Văn Tài | 0912 345 678 |
+| BUS03 | 30A-345.67 | 29       |         |              |              |
 
 - `Mã xe` (≤ 10 ký tự) duy nhất trong Trip.
 - `Biển số` **bắt buộc** (`BUS_PLATE_EMPTY`): là khóa tìm xe trong danh mục `buses`, dùng lại giữa các Trip. So sánh sau khi viết hoa, bỏ khoảng trắng / dấu chấm / gạch ngang, nên `29B-123.45` và `29b 12345` là cùng một xe (trùng trong Sheet → `BUS_PLATE_DUPLICATE`).
 - `Sức chứa` **bắt buộc**, số nguyên dương (`BUS_CAPACITY_EMPTY`). Xe đã có trong danh mục thì sức chứa được cập nhật theo Sheet mới nhất.
+- `Tài xế`, `SĐT tài xế` **tùy chọn** (Sheet cũ không có hai cột này vẫn đọc được; cũng nhận tên cột `Lái xe`, `SĐT lái xe`). Lưu theo xe **trong Trip này** (`trip_buses.driver_name`, `driver_phone`) vì mỗi chuyến có thể đổi tài xế. SĐT chuẩn hóa như SĐT khách; sai định dạng → cảnh báo `BUS_DRIVER_PHONE_INVALID` và bỏ SĐT. Tên tối đa 100 ký tự.
 
 ### Tab `Round`
 

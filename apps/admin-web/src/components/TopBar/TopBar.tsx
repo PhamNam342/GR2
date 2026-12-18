@@ -45,7 +45,7 @@ export default function TopBar() {
           </div>
         ) : (
           <span className="topbar-breadcrumb-title">
-            {pathname === '/trips' ? 'Trips' : 'Admin'}
+            {pathname === '/trips' ? 'Trips' : pathname === '/buses' ? 'Xe' : 'Admin'}
           </span>
         )}
       </div>

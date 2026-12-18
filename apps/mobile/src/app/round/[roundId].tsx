@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -23,6 +23,7 @@ import type { ViewPassenger } from '../../lib/attendance-logic';
 import { useAuth } from '../../lib/auth';
 import { colors, radius } from '../../lib/theme';
 import { formatTime, useCachedFetch } from '../../lib/use-fetch';
+import { useTripRoundStatus } from '../../lib/use-trip-status';
 import { useRound, type MarkInput } from '../../lib/use-round';
 
 /**
@@ -35,7 +36,24 @@ export default function RoundScreen() {
   const { roundId, tripId } = useLocalSearchParams<{ roundId: string; tripId: string }>();
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
-  const { data: trip } = useCachedFetch<TripDetailResponse>(tripId ? `/api/trips/${tripId}` : null);
+  const router = useRouter();
+  const { data: trip, reload: reloadTrip } = useCachedFetch<TripDetailResponse>(
+    tripId ? `/api/trips/${tripId}` : null,
+  );
+
+  // Round khác của Trip vừa mở (vd. Admin đóng Round này và mở Round sau) → gợi ý chuyển sang
+  const [otherOpen, setOtherOpen] = useState<string | null>(null);
+  useTripRoundStatus(tripId ? [tripId] : [], msgs => {
+    for (const m of msgs) {
+      if (m.roundId === roundId) continue;
+      if (m.type === 'ROUND_OPENED') setOtherOpen(m.roundId);
+      else setOtherOpen(prev => (prev === m.roundId ? null : prev));
+    }
+    if (msgs.some(m => trip?.rounds.find(r => r.roundId === m.roundId)?.status !== m.status)) {
+      void reloadTrip();
+    }
+  });
+  const otherOpenRound = otherOpen ? trip?.rounds.find(r => r.roundId === otherOpen) : undefined;
   const round = useRound(tripId, roundId);
   const { snapshot, passengers, counts, connection, pendingCount } = round;
 
@@ -163,6 +181,21 @@ export default function RoundScreen() {
                 : 'Kết quả đã được lưu, không sửa được nữa.'
             }
           />
+        )}
+        {otherOpen && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              router.replace({ pathname: '/round/[roundId]', params: { roundId: otherOpen, tripId } })
+            }
+          >
+            <Banner
+              tone="success"
+              icon="arrow-right-circle"
+              title={`${otherOpenRound?.title ?? 'Round mới'} đã mở`}
+              text="Chạm để chuyển sang điểm danh Round này."
+            />
+          </Pressable>
         )}
         {!myBus && tripRound && (
           <Banner

@@ -7,6 +7,7 @@ import sheetsConfig from './sheets.config.js';
 import rateLimitConfig from './rate-limit.config.js';
 import googleConfig from './google.config.js';
 import roundsConfig from './rounds.config.js';
+import uploadsConfig from './uploads.config.js';
 
 export {
   appConfig,
@@ -18,6 +19,7 @@ export {
   rateLimitConfig,
   googleConfig,
   roundsConfig,
+  uploadsConfig,
 };
 
 export const configurationLoaders = [
@@ -30,6 +32,7 @@ export const configurationLoaders = [
   rateLimitConfig,
   googleConfig,
   roundsConfig,
+  uploadsConfig,
 ];
 
 export * from './env.validation.js';

@@ -549,6 +549,26 @@ describe.skipIf(!pgReady)('Trips API (HTTP + PostgreSQL)', () => {
           (r: { plate_number: string }) => r.plate_number,
         ),
       ).toEqual(['29B12345', '29B23456', '30A34567']);
+      // Tài xế lưu theo xe trong Trip (cột tùy chọn của tab Xe)
+      expect(
+        await db.query(
+          `SELECT bus_code, driver_name, driver_phone FROM trip_buses
+            WHERE trip_id = $1 ORDER BY bus_code`,
+          [body.tripId],
+        ),
+      ).toEqual([
+        {
+          bus_code: 'BUS01',
+          driver_name: 'Phạm Văn Tài',
+          driver_phone: '0912345678',
+        },
+        { bus_code: 'BUS02', driver_name: null, driver_phone: null },
+        {
+          bus_code: 'BUS03',
+          driver_name: 'Đỗ Văn Hùng',
+          driver_phone: '0988777666',
+        },
+      ]);
 
       // Thống kê theo Round đúng công thức docs/database.md mục 4.8
       const stats = await db.query(`

@@ -38,6 +38,7 @@ export type SheetIssueCode =
   | 'BUS_CODE_DUPLICATE'
   | 'BUS_NOT_FOUND'
   | 'BUS_CAPACITY_INVALID'
+  | 'BUS_DRIVER_PHONE_INVALID'
   | 'BUS_CAPACITY_EMPTY'
   | 'BUS_PLATE_EMPTY'
   | 'BUS_PLATE_DUPLICATE'
@@ -108,6 +109,12 @@ export interface SheetBus {
   plate: string | null;
   capacity: number | null;
   note: string | null;
+  /** Tài xế (tùy chọn) */
+  driverName?: string | null;
+  /** SĐT tài xế đã chuẩn hóa (0xxxxxxxxx); null nếu trống hoặc sai */
+  driverPhone?: string | null;
+  /** Giá trị gốc khi SĐT tài xế sai định dạng */
+  driverPhoneRaw?: string | null;
 }
 
 export interface SheetRound {
