@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import type { TripDetailResponse } from '@tour/shared';
+import { ROUND_STATUS_LABEL, type TripDetailResponse } from '@tour/shared';
 import { Banner, Card, Chip, EmptyState } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { API_URL } from '../../lib/config';
@@ -19,7 +19,6 @@ import { formatDate, formatTime, useCachedFetch } from '../../lib/use-fetch';
 import { useTripRoundStatus } from '../../lib/use-trip-status';
 
 const ROUND_TONE = { DRAFT: 'neutral', OPENED: 'success', CLOSED: 'brand' } as const;
-const ROUND_LABEL = { DRAFT: 'Chưa mở', OPENED: 'Đang mở', CLOSED: 'Đã đóng' } as const;
 
 /** Chi tiết chuyến: các Round và xe mình phụ trách (Figma: Guide app / Chuyến đi) */
 export default function TripScreen() {
@@ -79,7 +78,7 @@ export default function TripScreen() {
               <View style={{ flex: 1, gap: 4 }}>
                 <View style={s.row}>
                   <Text style={s.roundNo}>ROUND {r.roundNo}</Text>
-                  <Chip tone={ROUND_TONE[r.status]}>{ROUND_LABEL[r.status]}</Chip>
+                  <Chip tone={ROUND_TONE[r.status]}>{ROUND_STATUS_LABEL[r.status]}</Chip>
                 </View>
                 <Text style={s.roundTitle}>{r.title}</Text>
                 <Text style={s.meta}>

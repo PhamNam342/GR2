@@ -24,6 +24,7 @@ import type {
   RoundStatusMessage,
   TripDetailResponse,
 } from '@tour/shared';
+import { countByStatus, ROUND_STATUS_LABEL } from '@tour/shared';
 import { Chip, EmptyState, Notice, PageHeader, StatCard, type Tone } from '../components/ui';
 import { initials } from '../components/ui/initials';
 import { ApiError } from '../lib/api';
@@ -50,9 +51,9 @@ const STATUS: Record<AttendanceStatus, { label: string; tone: Tone | 'info' }> =
 };
 
 const ROUND_STATUS: Record<Round['status'], { label: string; tone: Tone | 'info' }> = {
-  DRAFT: { label: 'Chưa mở', tone: 'neutral' },
-  OPENED: { label: 'Đang mở', tone: 'success' },
-  CLOSED: { label: 'Đã đóng', tone: 'brand' },
+  DRAFT: { label: ROUND_STATUS_LABEL.DRAFT, tone: 'neutral' },
+  OPENED: { label: ROUND_STATUS_LABEL.OPENED, tone: 'success' },
+  CLOSED: { label: ROUND_STATUS_LABEL.CLOSED, tone: 'brand' },
 };
 
 const TRIP_STATUS: Record<TripDetailResponse['status'], string> = {
@@ -194,7 +195,7 @@ export default function TripDetailPage() {
             ? { ...p, ...state }
             : p,
         );
-        return { ...prev, lastSeq: lastSeq.current, passengers, counts: countOf(passengers) };
+        return { ...prev, lastSeq: lastSeq.current, passengers, counts: countByStatus(passengers) };
       });
       if (ev.result === 'APPLIED') {
         setHighlight(h => ({ ...h, [state.tripPassengerId]: Date.now() }));
@@ -225,7 +226,7 @@ export default function TripDetailPage() {
       (p.phone ?? '').includes(q)
     );
   });
-  const counts = countOf(passengers);
+  const counts = countByStatus(passengers);
   const needed = passengers.length - counts.EXCUSED;
   const done = counts.PRESENT + counts.ABSENT;
 
@@ -721,10 +722,4 @@ function PassengerRow({
       <td className="muted">{p.note ?? ''}</td>
     </tr>
   );
-}
-
-function countOf(passengers: Passenger[]): Record<AttendanceStatus, number> {
-  const c: Record<AttendanceStatus, number> = { UNMARKED: 0, PRESENT: 0, ABSENT: 0, EXCUSED: 0 };
-  for (const p of passengers) c[p.status] += 1;
-  return c;
 }

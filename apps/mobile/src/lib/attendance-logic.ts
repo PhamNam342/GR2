@@ -95,12 +95,6 @@ export function missedEvents(data: RoundData, ev: AttendanceEventMessage): boole
   return !!data.snapshot && ev.roundSeq > data.snapshot.lastSeq + 1;
 }
 
-export function countOf(list: Array<{ status: PassengerRoundState['status'] }>) {
-  const c = { UNMARKED: 0, PRESENT: 0, ABSENT: 0, EXCUSED: 0 };
-  for (const p of list) c[p.status] += 1;
-  return c;
-}
-
 export const REJECT_REASON: Record<string, string> = {
   UNAUTHENTICATED: 'Phiên đăng nhập hết hạn, đăng nhập lại',
   FORBIDDEN: 'Bạn không được phân công trong Trip này',

@@ -15,3 +15,24 @@ export type RoundStatus = 'DRAFT' | 'OPENED' | 'CLOSED';
 export type EventResult = 'APPLIED' | 'CONFLICT' | 'REJECTED' | 'DUPLICATE';
 export type UserRole = 'ADMIN' | 'GUIDE';
 export type EventSource = 'MOBILE' | 'SHEETS' | 'SYSTEM';
+
+/** Nhãn trạng thái Round hiển thị trên Admin Web và app Guide */
+export const ROUND_STATUS_LABEL: Record<RoundStatus, string> = {
+  DRAFT: 'Chưa mở',
+  OPENED: 'Đang mở',
+  CLOSED: 'Đã đóng',
+};
+
+/** Đếm hành khách theo trạng thái điểm danh – luôn đủ 4 khoá (kể cả 0) */
+export function countByStatus(
+  list: ReadonlyArray<{ status: AttendanceStatus }>,
+): Record<AttendanceStatus, number> {
+  const counts: Record<AttendanceStatus, number> = {
+    UNMARKED: 0,
+    PRESENT: 0,
+    ABSENT: 0,
+    EXCUSED: 0,
+  };
+  for (const p of list) counts[p.status] += 1;
+  return counts;
+}

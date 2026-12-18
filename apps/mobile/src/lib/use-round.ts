@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Crypto from 'expo-crypto';
 import {
   MqttTopics,
+  countByStatus,
   type AttendanceCommand,
   type AttendanceEventMessage,
   type AttendanceStatus,
@@ -12,7 +13,6 @@ import { api, currentUser } from './auth';
 import {
   REJECT_REASON,
   applyEvent,
-  countOf,
   missedEvents,
   viewOf,
   type RoundData,
@@ -199,7 +199,7 @@ export function useRound(tripId: string, roundId: string) {
   return {
     snapshot: data.snapshot,
     passengers,
-    counts: countOf(passengers),
+    counts: countByStatus(passengers),
     pendingCount: data.pending.length,
     connection,
     loading,

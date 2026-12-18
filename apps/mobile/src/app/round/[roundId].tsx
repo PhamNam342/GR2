@@ -17,7 +17,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { TripDetailResponse } from '@tour/shared';
+import { countByStatus, type TripDetailResponse } from '@tour/shared';
 import { Banner, EmptyState, type IconName } from '../../components/ui';
 import type { ViewPassenger } from '../../lib/attendance-logic';
 import { useAuth } from '../../lib/auth';
@@ -81,7 +81,7 @@ export default function RoundScreen() {
           (p.phone ?? '').includes(q),
       );
   }, [passengers, filter, query]);
-  const scoped = filter === 'ALL' ? counts : countOfList(visible);
+  const scoped = filter === 'ALL' ? counts : countByStatus(visible);
   const need = scoped.PRESENT + scoped.ABSENT + scoped.UNMARKED;
 
   const editable = snapshot?.status === 'OPENED';
@@ -186,7 +186,10 @@ export default function RoundScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              router.replace({ pathname: '/round/[roundId]', params: { roundId: otherOpen, tripId } })
+              router.replace({
+                pathname: '/round/[roundId]',
+                params: { roundId: otherOpen, tripId },
+              })
             }
           >
             <Banner
@@ -536,12 +539,6 @@ function ActionMenu({
       </View>
     </Modal>
   );
-}
-
-function countOfList(list: ViewPassenger[]) {
-  const c = { UNMARKED: 0, PRESENT: 0, ABSENT: 0, EXCUSED: 0 };
-  for (const p of list) c[p.status] += 1;
-  return c;
 }
 
 const st = StyleSheet.create({
