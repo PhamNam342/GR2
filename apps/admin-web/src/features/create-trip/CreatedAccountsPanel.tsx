@@ -186,11 +186,7 @@ export default function CreatedAccountsPanel({ result, onDone }: Props) {
 
       <div className="wizard-footer">
         <span className="wizard-footer-spacer" />
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={onDone}
-        >
+        <button type="button" className="btn btn-primary" onClick={onDone}>
           Về danh sách Trip
         </button>
       </div>

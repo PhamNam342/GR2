@@ -9,6 +9,9 @@ import ReviewTripPage from '../pages/ReviewTripPage';
 import ManualEntryPage from '../pages/ManualEntryPage';
 import TripDetailPage from '../pages/TripDetailPage';
 import BusesPage from '../pages/BusesPage';
+import AccountsPage from '../pages/AccountsPage';
+import ForgotPasswordPage from '../pages/ForgotPasswordPage';
+import ForgotPasswordConfirmPage from '../pages/ForgotPasswordConfirmPage';
 import { CreateTripWizardProvider } from '../features/create-trip/CreateTripWizardProvider';
 
 /** Bảng route của Admin Web (Landing và Login dùng chung với Guide) */
@@ -18,6 +21,8 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
+        <Route path="/quen-mat-khau/xac-nhan" element={<ForgotPasswordConfirmPage />} />
         {/* Admin routes with sidebar + topbar layout */}
         <Route element={<AdminLayout />}>
           <Route path="/trips" element={<TripsPage />} />
@@ -30,6 +35,7 @@ function App() {
           </Route>
           <Route path="/trips/:tripId" element={<TripDetailPage />} />
           <Route path="/buses" element={<BusesPage />} />
+          <Route path="/accounts" element={<AccountsPage />} />
         </Route>
         <Route path="*" element={<LandingPage />} />
       </Routes>
