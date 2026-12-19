@@ -3,6 +3,7 @@ import type {
   CreateTripResponse,
   SheetPreviewResponse,
   TripSheetResult,
+  AccountListResponse,
 } from '@tour/shared';
 import { apiFetch, apiPost } from '../../lib/api';
 
@@ -39,22 +40,21 @@ export interface GuideAccount {
   isActive: boolean;
 }
 
-interface UserRow {
-  email: string;
-  fullName: string;
-  phone?: string | null;
-  isActive: boolean;
-  role?: { code?: string } | null;
-}
-
+/** Mọi tài khoản Guide (gồm cả đang khóa – chọn vào Trip thì được mở lại) */
 export async function getGuideAccounts(): Promise<GuideAccount[]> {
-  const users = await apiFetch<UserRow[]>('/api/users');
-  return users
-    .filter(u => u.role?.code === 'GUIDE')
-    .map(u => ({
-      email: u.email,
-      fullName: u.fullName,
-      phone: u.phone ?? null,
-      isActive: u.isActive,
-    }));
+  const out: GuideAccount[] = [];
+  for (let page = 1; ; page++) {
+    const res = await apiFetch<AccountListResponse>(
+      `/api/users?role=GUIDE&pageSize=100&page=${page}`,
+    );
+    out.push(
+      ...res.items.map(u => ({
+        email: u.email,
+        fullName: u.fullName,
+        phone: u.phone,
+        isActive: u.isActive,
+      })),
+    );
+    if (out.length >= res.total || res.items.length === 0) return out;
+  }
 }

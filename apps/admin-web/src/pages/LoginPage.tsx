@@ -84,16 +84,22 @@ function LoginPage() {
     try {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Client': 'admin-web' },
         credentials: 'include',
         body: JSON.stringify({ email, password, remember }),
       });
 
       const result = (await response.json().catch(() => null)) as {
         message?: string;
+        code?: string;
         accessToken?: string;
       } | null;
-      if (response.status === 401) {
+      if (response.status === 401 && result?.code === 'ACCOUNT_LOCKED') {
+        setFeedback({
+          tone: 'error',
+          message: result.message ?? 'Tài khoản đã bị khóa. Liên hệ Admin để mở khóa.',
+        });
+      } else if (response.status === 401) {
         setInvalidPassword(true);
         setFeedback({
           tone: 'error',
@@ -251,9 +257,7 @@ function LoginPage() {
                 </span>
                 <span>Ghi nhớ đăng nhập</span>
               </label>
-              <a href="mailto:support@tourattendance.vn?subject=Qu%C3%AAn%20m%E1%BA%ADt%20kh%E1%BA%A9u">
-                Quên mật khẩu?
-              </a>
+              <Link to="/quen-mat-khau">Quên mật khẩu?</Link>
             </div>
             <button
               className="login-submit"

@@ -6,6 +6,7 @@ import { CreateTrips1731100000300 } from './1731100000300-CreateTrips.js';
 import { CreateRounds1731100000400 } from './1731100000400-CreateRounds.js';
 import { CreateAttendance1731100000500 } from './1731100000500-CreateAttendance.js';
 import { AddTripBusDriver1733500000000 } from './1733500000000-AddTripBusDriver.js';
+import { AddUserLastLoginAt1734500000000 } from './1734500000000-AddUserLastLoginAt.js';
 
 /**
  * Danh sách migration theo thứ tự chạy – dùng chung cho DatabaseModule (app),
@@ -21,4 +22,5 @@ export const MIGRATIONS = [
   CreateRounds1731100000400,
   CreateAttendance1731100000500,
   AddTripBusDriver1733500000000,
+  AddUserLastLoginAt1734500000000,
 ];

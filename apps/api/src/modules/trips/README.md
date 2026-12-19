@@ -81,7 +81,7 @@ BEGIN
   1. Khóa nháp (publish), kiểm tra trùng mã Trip / trùng Sheet
   2. SELECT … FOR UPDATE tài khoản theo email Guide → applyGuideAccounts (email Admin → lỗi)
        │ lỗi → 422, ROLLBACK
-  3. users: tạo Guide mới (mật khẩu tạm, must_change_password) / mở lại tài khoản bị khóa
+  3. users: tạo Guide mới (mật khẩu ngẫu nhiên, gửi email sau khi commit) / mở lại tài khoản bị khóa
   4. trips (INSERT, hoặc UPDATE nháp: status READY, draft_data NULL)
   5. buses: INSERT … ON CONFLICT (plate_number) DO UPDATE capacity  →  trip_buses
   6. trip_passengers
@@ -153,8 +153,8 @@ Service account không có dung lượng Drive riêng nên **không** tự tạo
 
 ## 5. Tài khoản Guide
 
-- Email chưa có → tạo `GUIDE`, họ tên + SĐT từ Sheet, mật khẩu tạm 12 ký tự (`crypto.randomInt`, có hoa / thường / số, bỏ ký tự dễ nhầm `0 O 1 l I`), `must_change_password = TRUE`. Lưu dạng băm scrypt.
-- Mật khẩu tạm chỉ có trong response của **lần tạo đó**. Admin Web hiện bảng "Tài khoản Guide mới" với nút "Sao chép tất cả"; rời trang là không xem lại được.
+- Email chưa có → tạo `GUIDE`, họ tên + SĐT từ Sheet, mật khẩu 12 ký tự (`crypto.randomInt`, có hoa / thường / số, bỏ ký tự dễ nhầm `0 O 1 l I`). Lưu dạng băm scrypt; **không bắt buộc đổi** – Guide tự đổi trong app nếu muốn.
+- Mật khẩu được **gửi email** cho từng Guide sau khi transaction commit (xem `modules/mail`). Response và Admin Web **không** chứa mật khẩu, chỉ có `emailSent`; gửi lỗi thì Admin dùng "Gửi mật khẩu mới" ở trang Tài khoản.
 - Đã có và đang hoạt động → dùng lại, không ghi đè họ tên. Đang bị khóa → mở lại (`reactivatedGuides`).
 - Email là Admin → `422 GUIDE_EMAIL_IS_ADMIN`.
 
@@ -175,7 +175,7 @@ src/modules/trips/
 ├─ trip-sheet.service.ts     # tạo Google Sheet cho Trip nhập thủ công (sau commit): Apps Script hoặc service account
 ├─ create-trip.schema.ts     # zod: hình dạng body + chuẩn hóa chuỗi giống parser
 ├─ trip-validation.ts        # validateTripInfo, validateForCreate, toTripColumns, toIsoDate – hàm thuần
-├─ temp-password.util.ts
+├─ (mật khẩu ngẫu nhiên: common/utils/generated-password.util.ts)
 ├─ trip.exceptions.ts        # 400 / 422 / 409 có mã
 ├─ __fixtures__/create-trip-request.ts   # body mẫu dựng từ Sheet mẫu
 └─ trip-validation.spec.ts
@@ -226,7 +226,7 @@ Các tình huống được kiểm tra (15 test):
 - 401 / 403 / 400 sai định dạng.
 - Nháp: lưu được khi còn lỗi, chỉ một dòng `trips`, không tạo tài khoản; mở lại, sửa, xóa.
 - Tạo Trip mẫu: đủ các bảng, `round_attendance` 30 dòng, thống kê theo Round (Round 1: 1 EXCUSED, Round 2: 3, Round 3: 2), lý do EXCUSED, biển số đã chuẩn hóa, phân công đúng Guide.
-- Guide mới: `must_change_password`, mật khẩu chỉ lưu băm, đăng nhập được bằng mật khẩu tạm.
+- Guide mới: mật khẩu chỉ lưu băm, nhận qua email, đăng nhập được ngay.
 - Còn lỗi → 422 và **không ghi gì** (kể cả tài khoản, xe).
 - Trùng mã Trip / trùng Sheet; xe dùng lại theo biển số và cập nhật sức chứa.
 - `Idempotency-Key`: gửi lại trả kết quả cũ; lỗi thì gửi lại được.

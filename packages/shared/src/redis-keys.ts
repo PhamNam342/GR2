@@ -53,6 +53,12 @@ export const AuthKeys = {
 
   // String + TTL ngắn: phiên vừa xác thực lại, được làm thao tác nhạy cảm
   reauth: (userId: string, sid: string) => `auth:reauth:{${userId}}:${sid}`,
+
+  // Hash + TTL refresh: thiết bị của phiên (client, platform, createdAt, lastSeenAt)
+  sessionMeta: (userId: string, sid: string) => `auth:sess:{${userId}}:${sid}:meta`,
+
+  // String + TTL 1 giờ: token xác nhận "Quên mật khẩu" (khóa là SHA-256 của token) → userId
+  passwordReset: (tokenHash: string) => `auth:pwreset:${tokenHash}`,
 };
 
 /**

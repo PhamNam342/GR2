@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { API_URL } from './config';
 import { secure } from '../storage/storage';
 
@@ -25,6 +26,12 @@ export class ApiError extends Error {
 }
 
 const KEY = 'tour.session';
+
+/** Server ghi nhận thiết bị đăng nhập (màn "Thiết bị đang đăng nhập" của Admin) */
+export const CLIENT_HEADERS: Record<string, string> = {
+  'X-Client': 'guide-app',
+  'X-Platform': Platform.OS,
+};
 
 /* ---- Phiên đăng nhập dùng chung cho API và MQTT (ngoài React để dùng trong realtime) ---- */
 let session: Tokens | null = null;
@@ -102,6 +109,7 @@ export function currentUser(): SessionUser | null {
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const call = async (token: string | null) => {
     const headers = new Headers(init.headers);
+    for (const [k, v] of Object.entries(CLIENT_HEADERS)) headers.set(k, v);
     if (token) headers.set('Authorization', `Bearer ${token}`);
     if (init.body) headers.set('content-type', 'application/json');
     return fetch(`${API_URL}${path}`, { ...init, headers });
@@ -119,7 +127,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(0, 'Không kết nối được máy chủ. Kiểm tra mạng.');
   }
   if (!res.ok) throw await readError(res);
-  return (await res.json()) as T;
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /** Lắng nghe đăng nhập / đăng xuất (AuthProvider); trả hàm hủy */

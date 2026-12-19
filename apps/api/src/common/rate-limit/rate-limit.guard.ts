@@ -65,6 +65,7 @@ export class RateLimitGuard implements CanActivate {
     switch (explicit) {
       case 'login:ip':
       case 'api:anon':
+      case 'password:forgot':
         return { policy: explicit, subject: ip };
 
       case 'refresh': {

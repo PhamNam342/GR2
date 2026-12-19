@@ -4,10 +4,11 @@ import { randomInt } from 'node:crypto';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
 
 /**
- * Mật khẩu tạm cho tài khoản Guide tự tạo (README sheets mục 9): 12 ký tự ngẫu nhiên
- * (crypto), luôn có chữ hoa, chữ thường và số. Chỉ trả về một lần, lưu dạng băm.
+ * Mật khẩu hệ thống tự tạo (tạo tài khoản, Admin gửi mật khẩu mới, quên mật khẩu):
+ * 12 ký tự ngẫu nhiên (crypto), luôn có chữ hoa, chữ thường và số.
+ * Chỉ gửi qua email cho người dùng, lưu dạng băm.
  */
-export function generateTemporaryPassword(length = 12): string {
+export function generatePassword(length = 12): string {
   for (;;) {
     let out = '';
     for (let i = 0; i < length; i++)

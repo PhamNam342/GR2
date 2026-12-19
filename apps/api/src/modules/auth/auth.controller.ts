@@ -20,6 +20,30 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import type { JwtPayload } from '../../common/decorators/current-user.decorator.js';
 import { RateLimit } from '../../common/rate-limit/rate-limit.decorator.js';
 import { parseCookies } from '../../common/utils/cookie.util.js';
+import type { SessionDevice } from './token-store.service.js';
+
+/**
+ * Thiết bị đăng nhập: Admin Web gửi X-Client: admin-web, app Guide gửi X-Client: guide-app
+ * và X-Platform: ios | android (mục "Thiết bị đang đăng nhập" ở trang Tài khoản).
+ */
+function deviceOf(req: Request): SessionDevice {
+  const header = (name: string) =>
+    String(req.headers[name] ?? '')
+      .trim()
+      .toLowerCase();
+  const rawClient = header('x-client');
+  const client =
+    rawClient === 'guide-app' || rawClient === 'admin-web'
+      ? rawClient
+      : 'unknown';
+  const rawPlatform = header('x-platform');
+  const platform = /^(ios|android|web)$/.test(rawPlatform)
+    ? rawPlatform
+    : client === 'admin-web'
+      ? 'web'
+      : null;
+  return { client, platform };
+}
 
 /** Cookie chỉ gửi kèm các route auth (README mục 6.4) */
 const REFRESH_COOKIE_PATH = '/api/auth';
@@ -35,9 +59,10 @@ export class AuthController {
   @Post('login')
   async login(
     @Body() dto: LoginDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.respond(res, await this.authService.login(dto));
+    return this.respond(res, await this.authService.login(dto, deviceOf(req)));
   }
 
   /**
@@ -90,6 +115,30 @@ export class AuthController {
   @HttpCode(200)
   reauth(@CurrentUser() user: JwtPayload, @Body() dto: ReauthDto) {
     return this.authService.reauth(user, dto?.password);
+  }
+
+  /** Tự đổi mật khẩu (không bắt buộc) – app: Tôi → Đổi mật khẩu */
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  @HttpCode(200)
+  changePassword(@CurrentUser() user: JwtPayload, @Body() body: unknown) {
+    return this.authService.changePassword(user, body);
+  }
+
+  /** Quên mật khẩu, bước 1: gửi email xác nhận (luôn 202) */
+  @RateLimit('password:forgot')
+  @Post('forgot-password')
+  @HttpCode(202)
+  forgotPassword(@Body() body: unknown) {
+    return this.authService.forgotPassword(body);
+  }
+
+  /** Quên mật khẩu, bước 2: trang xác nhận gọi kèm token trong link email */
+  @RateLimit('password:forgot')
+  @Post('forgot-password/confirm')
+  @HttpCode(200)
+  confirmForgotPassword(@Body() body: unknown) {
+    return this.authService.confirmForgotPassword(body);
   }
 
   @UseGuards(JwtAuthGuard)

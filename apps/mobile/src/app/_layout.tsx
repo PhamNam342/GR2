@@ -35,9 +35,11 @@ function RootStack() {
         <Stack.Screen name="index" options={{ title: 'Chuyến của tôi' }} />
         <Stack.Screen name="trip/[tripId]" options={{ title: 'Chuyến đi' }} />
         <Stack.Screen name="round/[roundId]" options={{ title: 'Điểm danh' }} />
+        <Stack.Screen name="change-password" options={{ title: 'Đổi mật khẩu' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="/">
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="forgot-password" options={{ title: 'Quên mật khẩu' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   CheckCircle2,
-  Copy,
   ExternalLink,
   FileSpreadsheet,
-  KeyRound,
   Loader2,
+  Mail,
   RefreshCw,
 } from 'lucide-react';
 import type { CreateTripResponse, TripSheetResult } from '@tour/shared';
@@ -19,29 +20,14 @@ interface Props {
 }
 
 /**
- * Hiện MỘT lần sau khi tạo Trip: Google Sheet vừa tạo (Trip nhập thủ công) và tài khoản
- * Guide mới + mật khẩu tạm (README sheets mục 9). Server chỉ lưu mật khẩu dạng băm.
+ * Sau khi tạo Trip: Google Sheet vừa tạo (Trip nhập thủ công) và tài khoản Guide mới.
+ * Mật khẩu đã gửi thẳng vào email từng Guide – Admin không thấy (modules/users/README.md).
  */
 export default function CreatedAccountsPanel({ result, onDone }: Props) {
-  const [copied, setCopied] = useState(false);
   const [sheet, setSheet] = useState<TripSheetResult | undefined>(result.sheet);
   const [retrying, setRetrying] = useState(false);
   const accounts = result.createdGuides;
-
-  const text = accounts
-    .map(a => `${a.fullName} – ${a.email} – mật khẩu tạm: ${a.temporaryPassword}`)
-    .join('\n');
-
-  async function copyAll() {
-    try {
-      await navigator.clipboard.writeText(
-        `Tài khoản Guide cho Trip ${result.code ?? ''} (đăng nhập lần đầu sẽ phải đổi mật khẩu):\n${text}`,
-      );
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
+  const failed = accounts.filter(a => !a.emailSent);
 
   async function retry() {
     setRetrying(true);
@@ -134,8 +120,7 @@ export default function CreatedAccountsPanel({ result, onDone }: Props) {
 
       {result.replayed && (
         <Notice tone="info" title="Trip này đã được tạo từ lần bấm trước">
-          Mật khẩu tạm của Guide mới chỉ hiện ở lần đó – nếu chưa kịp lưu, đặt lại mật khẩu ở trang
-          Tài khoản.
+          Email mật khẩu cho Guide mới đã gửi ở lần đó.
         </Notice>
       )}
       {result.reactivatedGuides.length > 0 && (
@@ -145,25 +130,34 @@ export default function CreatedAccountsPanel({ result, onDone }: Props) {
       {accounts.length > 0 && (
         <Card
           title={`${accounts.length} tài khoản Guide mới`}
-          subtitle="Mật khẩu tạm chỉ hiện một lần – sao chép và gửi cho từng Guide (Zalo/SMS) trước khi rời trang. Guide phải đổi mật khẩu ở lần đăng nhập đầu."
+          subtitle="Hệ thống đã gửi email đăng nhập và mật khẩu cho từng Guide. Guide mở app và đăng nhập được ngay; muốn thì tự đổi mật khẩu."
           icon={
             <span className="ui-icon-box">
-              <KeyRound size={18} />
+              <Mail size={18} />
             </span>
           }
-          actions={
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => void copyAll()}>
-              <Copy size={14} /> {copied ? 'Đã sao chép' : 'Sao chép tất cả'}
-            </button>
-          }
         >
+          {failed.length > 0 && (
+            <Notice
+              tone="warning"
+              title={`Chưa gửi được email cho ${failed.length} Guide`}
+              action={
+                <Link className="btn btn-secondary btn-sm" to="/accounts?status=never_logged_in">
+                  Mở trang Tài khoản
+                </Link>
+              }
+            >
+              Kiểm tra cấu hình email, rồi vào Tài khoản → chọn Guide → “Gửi mật khẩu mới qua
+              email”.
+            </Notice>
+          )}
           <div className="ui-table-wrap">
             <table className="ui-table">
               <thead>
                 <tr>
                   <th>Họ tên</th>
                   <th>Email</th>
-                  <th>Mật khẩu tạm</th>
+                  <th>Gửi mật khẩu</th>
                 </tr>
               </thead>
               <tbody>
@@ -172,7 +166,15 @@ export default function CreatedAccountsPanel({ result, onDone }: Props) {
                     <td className="ui-strong">{a.fullName}</td>
                     <td>{a.email}</td>
                     <td>
-                      <code className="temp-password">{a.temporaryPassword}</code>
+                      {a.emailSent ? (
+                        <span className="chip chip-success">
+                          <CheckCircle2 size={12} /> Đã gửi email
+                        </span>
+                      ) : (
+                        <span className="chip chip-warning">
+                          <AlertTriangle size={12} /> Gửi lỗi
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -184,21 +186,7 @@ export default function CreatedAccountsPanel({ result, onDone }: Props) {
 
       <div className="wizard-footer">
         <span className="wizard-footer-spacer" />
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => {
-            if (
-              accounts.length > 0 &&
-              !copied &&
-              !window.confirm(
-                'Bạn chưa sao chép mật khẩu tạm. Rời trang thì không xem lại được. Tiếp tục?',
-              )
-            )
-              return;
-            onDone();
-          }}
-        >
+        <button type="button" className="btn btn-primary" onClick={onDone}>
           Về danh sách Trip
         </button>
       </div>

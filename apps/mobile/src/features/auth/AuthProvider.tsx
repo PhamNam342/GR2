@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import {
   ApiError,
+  CLIENT_HEADERS,
   currentAccessToken,
   onSessionChange,
   readError,
@@ -43,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       res = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...CLIENT_HEADERS },
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       });
     } catch {

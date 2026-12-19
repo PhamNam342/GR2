@@ -46,6 +46,8 @@ function refreshAccessToken(): Promise<string | null> {
 
 async function send(path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
+  // Ghi "Admin Web" vào mục Thiết bị đang đăng nhập (trang Tài khoản)
+  headers.set('X-Client', 'admin-web');
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
   // FormData (tải file): để trình duyệt tự đặt multipart/form-data kèm boundary
   if (init.body && !(init.body instanceof FormData) && !headers.has('content-type')) {
@@ -84,4 +86,12 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
 export function apiPost<T>(path: string, data: unknown): Promise<T> {
   return apiFetch<T>(path, { method: 'POST', body: JSON.stringify(data) });
+}
+
+export function apiPatch<T>(path: string, data: unknown): Promise<T> {
+  return apiFetch<T>(path, { method: 'PATCH', body: JSON.stringify(data) });
+}
+
+export function apiDelete<T>(path: string): Promise<T> {
+  return apiFetch<T>(path, { method: 'DELETE' });
 }

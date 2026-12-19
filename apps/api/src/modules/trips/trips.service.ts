@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   TripKeys,
-  type CreatedGuideAccount,
   type CreateTripResponse,
   type SheetIssue,
   type TripListItem,
@@ -27,7 +27,10 @@ import {
   parseCreateTripBody,
   type ParsedCreateTrip,
 } from './create-trip.schema.js';
-import { generateTemporaryPassword } from './temp-password.util.js';
+import { generatePassword } from '../../common/utils/generated-password.util.js';
+import type { MailConfig } from '../../config/mail.config.js';
+import { MailService } from '../mail/mail.service.js';
+import { accountCreatedMail } from '../mail/mail.templates.js';
 import { TripSheetService } from './trip-sheet.service.js';
 import {
   TripBodyInvalidException,
@@ -56,6 +59,15 @@ interface Actor {
   userId: string;
   /** Email Admin – được cấp quyền chỉnh sửa Sheet hệ thống tự tạo */
   email?: string;
+  /** Tên Admin – ghi trong email gửi mật khẩu cho Guide mới */
+  fullName?: string;
+}
+
+/** Guide vừa tạo trong transaction – mật khẩu gửi email SAU khi commit, không trả về client */
+interface NewGuideAccount {
+  email: string;
+  fullName: string;
+  password: string;
 }
 
 const LIST_STATUSES: readonly TripListStatus[] = [
@@ -77,6 +89,8 @@ export class TripsService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly redis: RedisService,
     private readonly tripSheet: TripSheetService,
+    private readonly mail: MailService,
+    private readonly configService: ConfigService,
   ) {}
 
   /**
@@ -162,7 +176,15 @@ export class TripsService {
     actor: Actor,
     draftTripId?: string,
   ): Promise<CreateTripResponse> {
-    const result = await this.createReady(req, actor, draftTripId);
+    const { newGuides = [], ...created } = await this.createReady(
+      req,
+      actor,
+      draftTripId,
+    );
+    const result: CreateTripResponse = {
+      ...created,
+      createdGuides: await this.mailNewGuides(newGuides, actor),
+    };
     if (req.trip.sheetUrl) return result;
     return {
       ...result,
@@ -367,7 +389,7 @@ export class TripsService {
     req: ParsedCreateTrip,
     actor: Actor,
     draftTripId?: string,
-  ): Promise<CreateTripResponse> {
+  ): Promise<CreateTripResponse & { newGuides?: NewGuideAccount[] }> {
     // 1. Kiểm tra lại toàn bộ – không tin kết quả preview (dữ liệu nằm ở trình duyệt)
     const issues = validateForCreate(req);
     if (hasErrors(issues)) throw new TripInvalidException(issues);
@@ -477,7 +499,8 @@ export class TripsService {
           status: 'READY' as const,
           code: cols.code,
           counts,
-          createdGuides: guide.created,
+          createdGuides: [],
+          newGuides: guide.created,
           reactivatedGuides: guide.reactivated,
         };
       })
@@ -589,14 +612,40 @@ export class TripsService {
     return { existing, issues };
   }
 
-  /** Tạo tài khoản Guide mới (mật khẩu tạm) / mở lại tài khoản bị khóa (README sheets mục 9) */
+  /** Gửi email mật khẩu cho Guide vừa tạo (sau khi Trip đã ghi xong) */
+  private async mailNewGuides(
+    guides: NewGuideAccount[],
+    actor: Actor,
+  ): Promise<CreateTripResponse['createdGuides']> {
+    const webUrl =
+      this.configService.get<MailConfig>('mail')?.webUrl ??
+      'http://localhost:5173';
+    return Promise.all(
+      guides.map(async (g) => ({
+        email: g.email,
+        fullName: g.fullName,
+        emailSent: await this.mail.send(
+          accountCreatedMail({
+            to: g.email,
+            fullName: g.fullName,
+            role: 'GUIDE',
+            password: g.password,
+            createdBy: actor.fullName ?? null,
+            webUrl,
+          }),
+        ),
+      })),
+    );
+  }
+
+  /** Tạo tài khoản Guide mới (mật khẩu gửi qua email) / mở lại tài khoản bị khóa (README sheets mục 9) */
   private async writeGuideAccounts(
     manager: EntityManager,
     req: ParsedCreateTrip,
     existing: Map<string, { user_id: string; is_active: boolean }>,
   ) {
     const userIdByEmail = new Map<string, string>();
-    const created: CreatedGuideAccount[] = [];
+    const created: NewGuideAccount[] = [];
     const reactivated: string[] = [];
     const roleRows: { role_id: number }[] = await manager.query(
       `SELECT role_id FROM roles WHERE code = 'GUIDE'`,
@@ -620,7 +669,7 @@ export class TripsService {
         continue; // Không ghi đè họ tên người dùng đã tự sửa
       }
       const userId = randomUUID();
-      const temporaryPassword = generateTemporaryPassword();
+      const temporaryPassword = generatePassword();
       await manager.insert(User, {
         userId,
         email: g.email,
@@ -629,10 +678,14 @@ export class TripsService {
         phone: g.phone,
         roleId: guideRoleId,
         isActive: true,
-        mustChangePassword: true,
+        mustChangePassword: false,
       });
       userIdByEmail.set(g.email, userId);
-      created.push({ email: g.email, fullName: g.fullName, temporaryPassword });
+      created.push({
+        email: g.email,
+        fullName: g.fullName,
+        password: temporaryPassword,
+      });
     }
     return { userIdByEmail, created, reactivated };
   }

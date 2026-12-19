@@ -111,6 +111,17 @@ export const envSchema = z
     GOOGLE_SHEETS_FOLDER_ID: z.string().optional(),
     SHEETS_READ_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
 
+    // Email (modules/mail): smtp = gửi thật (Gmail App Password), log = in ra console khi dev
+    MAIL_TRANSPORT: z.enum(['smtp', 'log']).optional(),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().optional(),
+    SMTP_SECURE: z.enum(['true', 'false']).optional(),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    MAIL_FROM: z.string().optional(),
+    // Địa chỉ Admin Web – dùng làm link trong email (quên mật khẩu)
+    APP_WEB_URL: z.string().url().optional(),
+
     // Sheets
     SHEETS_WEBHOOK_SECRET: z.string().optional().default(''),
     APPS_SCRIPT_WEBAPP_URL: z.string().optional().default(''),
@@ -134,6 +145,16 @@ export const envSchema = z
         path: ['IMAGE_STORAGE'],
         message:
           'IMAGE_STORAGE=cloudinary cần CLOUDINARY_URL hoặc đủ CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET',
+      });
+    }
+    if (
+      env.MAIL_TRANSPORT === 'smtp' &&
+      !(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['MAIL_TRANSPORT'],
+        message: 'MAIL_TRANSPORT=smtp cần SMTP_HOST, SMTP_USER và SMTP_PASS',
       });
     }
     // Không cho chạy production với secret mặc định công khai trong mã nguồn
