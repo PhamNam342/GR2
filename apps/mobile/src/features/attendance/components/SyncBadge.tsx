@@ -1,10 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
-import { type IconName } from '../../../components/ui';
 import { colors } from '../../../lib/theme';
 import { st } from '../round.styles';
 
-/** Trạng thái kết nối + số thao tác chờ gửi */
+/** Viên trạng thái kết nối + số thao tác chờ gửi (góc phải dòng số liệu) */
 export default function SyncBadge({
   connection,
   pending,
@@ -13,29 +12,30 @@ export default function SyncBadge({
   pending: number;
 }) {
   const online = connection === 'online';
-  const icon: IconName = online
+  const connecting = connection === 'connecting';
+  const [fg, bg, text] = online
     ? pending
-      ? 'upload-cloud'
-      : 'check-circle'
-    : connection === 'connecting'
-      ? 'loader'
-      : 'wifi-off';
-  const text = online
-    ? pending
-      ? `Đang gửi ${pending} thao tác…`
-      : 'Trực tiếp – đã đồng bộ'
-    : connection === 'connecting'
-      ? `Đang kết nối…${pending ? ` · ${pending} chờ gửi` : ''}`
-      : `Mất kết nối · ${pending} thao tác chờ gửi`;
-  const color = online
-    ? colors.success
-    : connection === 'connecting'
-      ? colors.text2
-      : colors.warning;
+      ? [colors.brandText, colors.brandSoft, `Đang gửi ${pending}…`]
+      : [colors.successText, colors.successSoft, 'Đã đồng bộ']
+    : connecting
+      ? [colors.text2, '#f2f4f7', pending ? `Đang kết nối · ${pending} chờ` : 'Đang kết nối…']
+      : [colors.warningText, colors.warningSoft, `Mất mạng · ${pending} chờ gửi`];
   return (
-    <View style={st.sync}>
-      <Feather name={icon} size={14} color={color} />
-      <Text style={[st.syncText, { color }]}>{text}</Text>
+    <View
+      style={[st.sync, { backgroundColor: bg }]}
+      accessibilityRole="text"
+      accessibilityLabel={text}
+    >
+      {online && !pending ? (
+        <View style={[st.syncDot, { backgroundColor: colors.success }]} />
+      ) : (
+        <Feather
+          name={online ? 'upload-cloud' : connecting ? 'loader' : 'wifi-off'}
+          size={13}
+          color={fg}
+        />
+      )}
+      <Text style={[st.syncText, { color: fg }]}>{text}</Text>
     </View>
   );
 }

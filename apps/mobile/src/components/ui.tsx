@@ -9,10 +9,10 @@ type Tone = 'neutral' | 'brand' | 'success' | 'danger' | 'warning';
 
 const toneColors: Record<Tone, { fg: string; bg: string }> = {
   neutral: { fg: colors.text2, bg: '#eef1f6' },
-  brand: { fg: colors.brand, bg: colors.brandSoft },
-  success: { fg: colors.success, bg: colors.successSoft },
-  danger: { fg: colors.danger, bg: colors.dangerSoft },
-  warning: { fg: colors.warning, bg: colors.warningSoft },
+  brand: { fg: colors.brandText, bg: colors.brandSoft },
+  success: { fg: colors.successText, bg: colors.successSoft },
+  danger: { fg: colors.dangerText, bg: colors.dangerSoft },
+  warning: { fg: colors.warningText, bg: colors.warningSoft },
 };
 
 export function Chip({
@@ -101,6 +101,78 @@ export function Banner({
   );
 }
 
+/** "Trần Minh Đức" → "ĐT" (chữ cái đầu của tên và họ) */
+export function initials(name: string | null | undefined): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  const first = parts[parts.length - 1][0];
+  const second = parts.length > 1 ? parts[0][0] : '';
+  return (first + second).toUpperCase();
+}
+
+export function Avatar({ name, size = 44 }: { name: string | null | undefined; size?: number }) {
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: colors.brandSoft,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text style={{ color: colors.brandText, fontWeight: '700', fontSize: size * 0.36 }}>
+        {initials(name)}
+      </Text>
+    </View>
+  );
+}
+
+/** Nút chỉ có icon, vùng chạm ≥ 40px */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  color = colors.brand,
+  size = 40,
+  iconSize = 18,
+  filled = true,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  color?: string;
+  size?: number;
+  iconSize?: number;
+  filled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => ({
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: filled ? colors.brandSoft : 'transparent',
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Feather name={icon} size={iconSize} color={color} />
+    </Pressable>
+  );
+}
+
+/** Tiêu đề nhóm viết hoa nhỏ */
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return <Text style={styles.section}>{children}</Text>;
+}
+
 export function EmptyState({
   icon,
   title,
@@ -162,6 +234,14 @@ export const styles = StyleSheet.create({
     backgroundColor: '#eef1f6',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  section: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    color: colors.text2,
+    textTransform: 'uppercase',
+    marginTop: 8,
   },
   emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
   emptyText: { fontSize: 14, color: colors.text2, textAlign: 'center' },

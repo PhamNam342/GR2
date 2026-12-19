@@ -20,6 +20,7 @@ import {
 } from './attendance-logic';
 import { realtime, type ConnectionState } from '../../realtime/mqtt-client';
 import { cache } from '../../storage/storage';
+import { setPendingCount } from './pending-store';
 
 export type MarkInput =
   | { status: AttendanceStatus; excuseReason?: string; actualTripBusId?: string | null }
@@ -62,6 +63,7 @@ export function useRound(tripId: string, roundId: string) {
       dataRef.current = next;
       setData(next);
       if (loaded.current) void cache.set(cacheKey(roundId), next);
+      if (loaded.current) void setPendingCount(roundId, next.pending.length);
     },
     [roundId],
   );

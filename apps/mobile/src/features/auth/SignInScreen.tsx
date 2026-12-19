@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { Banner, Button } from '../../components/ui';
 import { useAuth } from './AuthProvider';
-import { API_URL } from '../../lib/config';
+import { ApiError } from '../../lib/api';
 import { colors, radius } from '../../lib/theme';
 
 /** Đăng nhập (Figma: Guide app / Đăng nhập) – tài khoản do Admin cấp khi tạo Trip */
@@ -24,11 +24,13 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ title: string; text?: string; locked?: boolean } | null>(
+    null,
+  );
 
   async function submit() {
     if (!email.trim() || !password) {
-      setError('Nhập email và mật khẩu');
+      setError({ title: 'Nhập email và mật khẩu' });
       return;
     }
     setLoading(true);
@@ -36,7 +38,15 @@ export default function SignIn() {
     try {
       await signIn(email, password);
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        err instanceof ApiError && err.code === 'ACCOUNT_LOCKED'
+          ? {
+              title: 'Tài khoản đang bị khóa',
+              text: 'Liên hệ Admin của chuyến đi để được mở khóa.',
+              locked: true,
+            }
+          : { title: (err as Error).message },
+      );
     } finally {
       setLoading(false);
     }
@@ -56,7 +66,14 @@ export default function SignIn() {
           <Text style={s.subtitle}>Ứng dụng điểm danh dành cho hướng dẫn viên</Text>
 
           <View style={s.form}>
-            {error && <Banner tone="danger" icon="alert-circle" title={error} />}
+            {error && (
+              <Banner
+                tone="danger"
+                icon={error.locked ? 'lock' : 'alert-circle'}
+                title={error.title}
+                text={error.text}
+              />
+            )}
             <Text style={s.label}>Email</Text>
             <TextInput
               style={s.input}
@@ -94,14 +111,15 @@ export default function SignIn() {
               </Pressable>
             </View>
             <Link href="/forgot-password" asChild>
-              <Pressable hitSlop={8} style={{ alignSelf: 'flex-end', paddingVertical: 4 }}>
+              <Pressable hitSlop={8} style={{ alignSelf: 'flex-end', paddingVertical: 10 }}>
                 <Text style={s.link}>Quên mật khẩu?</Text>
               </Pressable>
             </Link>
             <Button title="Đăng nhập" onPress={() => void submit()} loading={loading} />
-            <Text style={s.help}>Chưa có tài khoản? Liên hệ Admin của chuyến đi để được cấp.</Text>
+            <Text style={s.help}>
+              Chưa có tài khoản? Admin sẽ gửi mật khẩu qua email khi thêm bạn vào chuyến.
+            </Text>
           </View>
-          <Text style={s.server}>Máy chủ: {API_URL}</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -137,5 +155,4 @@ const s = StyleSheet.create({
   eye: { position: 'absolute', right: 12, top: 14 },
   link: { fontSize: 14, fontWeight: '500', color: colors.brand },
   help: { fontSize: 13, color: colors.text2, textAlign: 'center', marginTop: 12 },
-  server: { fontSize: 12, color: colors.text3, textAlign: 'center', marginTop: 32 },
 });
