@@ -8,7 +8,6 @@ import {
   ScrollView,
   Switch,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { PASSWORD_MIN_LENGTH, passwordProblems, type ChangePasswordRequest } from '@tour/shared';
@@ -16,6 +15,8 @@ import { Banner, Button } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { colors } from '../../lib/theme';
 import { useAuth } from './AuthProvider';
+import PasswordField from './PasswordField';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { form } from './form.styles';
 
 const RULES = [`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`, 'Có cả chữ và số'];
@@ -24,10 +25,10 @@ const RULES = [`Ít nhất ${PASSWORD_MIN_LENGTH} ký tự`, 'Có cả chữ và
 export default function ChangePasswordScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [show, setShow] = useState(false);
   const [logoutOthers, setLogoutOthers] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,27 +63,11 @@ export default function ChangePasswordScreen() {
     }
   }
 
-  const input = (
-    value: string,
-    onChange: (v: string) => void,
-    props: Partial<React.ComponentProps<typeof TextInput>> = {},
-  ) => (
-    <TextInput
-      style={form.input}
-      value={value}
-      onChangeText={onChange}
-      secureTextEntry={!show}
-      autoCapitalize="none"
-      autoCorrect={false}
-      placeholderTextColor={colors.text3}
-      {...props}
-    />
-  );
-
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
       <ScrollView contentContainerStyle={form.container} keyboardShouldPersistTaps="handled">
         <Text style={form.intro}>
@@ -91,11 +76,23 @@ export default function ChangePasswordScreen() {
         {error && <Banner tone="danger" icon="alert-circle" title={error} />}
 
         <Text style={form.label}>Mật khẩu hiện tại</Text>
-        {input(current, setCurrent, { textContentType: 'password', autoComplete: 'password' })}
+        <PasswordField
+          value={current}
+          onChangeText={setCurrent}
+          textContentType="password"
+          autoComplete="password"
+        />
 
         <Text style={form.label}>Mật khẩu mới</Text>
-        {input(next, setNext, { textContentType: 'newPassword', autoComplete: 'new-password' })}
-        <View style={{ gap: 4, marginTop: 4 }}>
+        <PasswordField
+          value={next}
+          onChangeText={setNext}
+          textContentType="newPassword"
+          autoComplete="new-password"
+        />
+        <View
+          style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4, marginTop: 4 }}
+        >
           {RULES.map(rule => {
             const ok = next.length > 0 && !problems.includes(rule);
             return (
@@ -103,9 +100,9 @@ export default function ChangePasswordScreen() {
                 <Feather
                   name={ok ? 'check-circle' : 'circle'}
                   size={14}
-                  color={ok ? colors.success : colors.text3}
+                  color={ok ? colors.successText : colors.text3}
                 />
-                <Text style={[form.ruleText, { color: ok ? colors.success : colors.text2 }]}>
+                <Text style={[form.ruleText, { color: ok ? colors.successText : colors.text2 }]}>
                   {rule}
                 </Text>
               </View>
@@ -115,40 +112,41 @@ export default function ChangePasswordScreen() {
             problems
               .filter(p => !RULES.includes(p))
               .map(p => (
-                <Text key={p} style={[form.ruleText, { color: colors.danger }]}>
+                <Text key={p} style={[form.ruleText, { color: colors.dangerText }]}>
                   {p}
                 </Text>
               ))}
         </View>
 
         <Text style={form.label}>Nhập lại mật khẩu mới</Text>
-        {input(confirm, setConfirm, {
-          returnKeyType: 'go',
-          onSubmitEditing: () => void submit(),
-        })}
+        <PasswordField
+          value={confirm}
+          onChangeText={setConfirm}
+          returnKeyType="go"
+          onSubmitEditing={() => void submit()}
+        />
         {mismatch && (
-          <Text style={[form.ruleText, { color: colors.danger }]}>Mật khẩu nhập lại chưa khớp</Text>
+          <Text style={[form.ruleText, { color: colors.dangerText }]}>
+            Mật khẩu nhập lại chưa khớp
+          </Text>
         )}
 
-        <View style={form.row}>
-          <Text style={form.rowText}>Hiện mật khẩu</Text>
-          <Switch value={show} onValueChange={setShow} />
-        </View>
-        <View style={form.row}>
+        <View style={form.card}>
           <View style={{ flex: 1 }}>
             <Text style={form.rowText}>Đăng xuất các thiết bị khác</Text>
             <Text style={form.muted}>Máy này vẫn giữ đăng nhập</Text>
           </View>
           <Switch value={logoutOthers} onValueChange={setLogoutOthers} />
         </View>
-
+      </ScrollView>
+      <View style={[form.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Button
           title="Đổi mật khẩu"
           onPress={() => void submit()}
           loading={loading}
           disabled={!canSubmit}
         />
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }

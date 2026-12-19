@@ -53,6 +53,35 @@ export function formatTime(iso: string | null): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** "17:30" nếu là hôm nay, ngược lại "07:00 · 19/12" */
+export function formatClock(iso: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const time = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return d.toDateString() === new Date().toDateString()
+    ? time
+    : `${time} · ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+}
+
+/** "18/12 – 20/12" (bỏ năm nếu là năm nay) */
+export function formatDateRange(from: string | null, to: string | null): string {
+  const short = (ymd: string | null) => {
+    if (!ymd) return '—';
+    const [y, m, d] = ymd.split('-');
+    return Number(y) === new Date().getFullYear() ? `${d}/${m}` : `${d}/${m}/${y}`;
+  };
+  return from === to ? short(from) : `${short(from)} – ${short(to)}`;
+}
+
+/** "Thứ Sáu, 18/12" */
+export function formatToday(): string {
+  const d = new Date();
+  const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  return `${days[d.getDay()]}, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+}
+
 export function formatDate(ymd: string | null): string {
   return ymd ? ymd.split('-').reverse().join('/') : '—';
 }

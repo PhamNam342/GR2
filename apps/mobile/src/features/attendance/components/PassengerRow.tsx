@@ -1,10 +1,11 @@
 import { Feather } from '@expo/vector-icons';
 import { Linking, Pressable, Text, View } from 'react-native';
 import type { ViewPassenger } from '../attendance-logic';
+import { IconButton } from '../../../components/ui';
 import { colors } from '../../../lib/theme';
 import { st } from '../round.styles';
 
-/** Một dòng hành khách: tick Có mặt, gọi điện, ghi chú; nhấn giữ mở menu */
+/** Một dòng hành khách: nút gọi + ô tick Có mặt; nhấn giữ mở menu */
 export default function PassengerRow({
   p,
   editable,
@@ -29,19 +30,15 @@ export default function PassengerRow({
         ? colors.dangerSoft
         : '#fff';
   const wrongBus = actualCode && actualCode !== assignedCode;
+  const excused = p.status === 'EXCUSED';
   return (
     <Pressable
       onLongPress={onMenu}
       delayLongPress={350}
       accessibilityHint="Nhấn giữ để mở thêm lựa chọn"
-      style={({ pressed }) => [
-        st.row,
-        { backgroundColor: bg },
-        p.status === 'EXCUSED' && { opacity: 0.55 },
-        pressed && { opacity: 0.8 },
-      ]}
+      style={({ pressed }) => [st.row, { backgroundColor: bg }, pressed && { opacity: 0.8 }]}
     >
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: 3, opacity: excused ? 0.6 : 1 }}>
         <Text style={st.name} numberOfLines={1}>
           {p.fullName}
         </Text>
@@ -50,43 +47,43 @@ export default function PassengerRow({
           {showBus && assignedCode && <Text style={st.tag}>{assignedCode}</Text>}
           {wrongBus && <Text style={[st.tag, st.tagWarn]}>lên {actualCode}</Text>}
           {p.status === 'ABSENT' && <Text style={[st.tag, st.tagDanger]}>Vắng</Text>}
-          {p.status === 'EXCUSED' && <Text style={st.tag}>Không tham gia</Text>}
+          {excused && <Text style={[st.tag, st.tagWarn]}>Không tham gia</Text>}
           {p.pending && (
-            <View style={st.pending}>
-              <Feather name="clock" size={11} color={colors.warning} />
+            <View style={[st.tag, st.tagWarn, st.pending]}>
+              <Feather name="clock" size={11} color={colors.warningText} />
               <Text style={st.pendingText}>Chờ gửi</Text>
             </View>
           )}
         </View>
-        {p.phone ? (
-          <Pressable
-            hitSlop={6}
-            onPress={() => void Linking.openURL(`tel:${p.phone}`)}
-            style={{ alignSelf: 'flex-start' }}
-          >
-            <Text style={st.phone}>
-              <Feather name="phone" size={12} /> {p.phone}
-            </Text>
-          </Pressable>
-        ) : null}
         {p.note || p.excuseReason ? (
-          <Text style={st.note} numberOfLines={2}>
+          <Text style={st.note} numberOfLines={1}>
             {p.excuseReason ?? p.note}
           </Text>
         ) : null}
       </View>
+      {p.phone ? (
+        <IconButton
+          icon="phone"
+          label={`Gọi ${p.fullName}`}
+          filled={false}
+          onPress={() => void Linking.openURL(`tel:${p.phone}`)}
+        />
+      ) : (
+        <View style={{ width: 40 }} />
+      )}
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: p.status === 'PRESENT', disabled: !editable }}
+        accessibilityState={{ checked: p.status === 'PRESENT', disabled: !editable || excused }}
         accessibilityLabel={`Có mặt: ${p.fullName}`}
-        disabled={!editable || p.status === 'EXCUSED'}
+        disabled={!editable || excused}
         onPress={onToggle}
         onLongPress={onMenu}
-        hitSlop={8}
+        hitSlop={6}
         style={[
           st.tick,
           p.status === 'PRESENT' && st.tickOn,
-          (!editable || p.status === 'EXCUSED') && { opacity: 0.4 },
+          p.status === 'ABSENT' && st.tickAbsent,
+          (!editable || excused) && { opacity: 0.4 },
         ]}
       >
         {p.status === 'PRESENT' && <Feather name="check" size={22} color="#fff" />}
