@@ -222,3 +222,5 @@ export function EmptyState({
     </div>
   );
 }
+
+export { ConfirmDialog } from './ConfirmDialog';

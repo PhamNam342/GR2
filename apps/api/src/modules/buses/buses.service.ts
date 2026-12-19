@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { BusListItem, BusListResponse } from '@tour/shared';
 import { DataSource } from 'typeorm';
-import { isUuid } from '../rounds/round.exceptions.js';
+import { isUuid } from '../../common/utils/uuid.util.js';
 import { detectImage } from './bus-image.js';
 import {
   BusImageInvalidException,

@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '../lib/auth';
+import { AuthProvider, useAuth } from '../features/auth/AuthProvider';
 import { colors } from '../lib/theme';
 
 function RootStack() {

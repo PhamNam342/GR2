@@ -15,7 +15,7 @@ import type { SheetGuide, SheetIssue } from '@tour/shared';
 import { Card, Chip, Notice, PageHeader, StatCard } from '../components/ui';
 import { ApiError } from '../lib/api';
 import { previewSheet } from '../features/create-trip/api';
-import { formatDateTime, formatPhone, shortSheetUrl } from '../features/create-trip/format';
+import { formatDateTime, formatPhone, shortSheetUrl } from '../lib/format';
 import IssueList from '../features/create-trip/IssueList';
 import { issueCells, severityByRow, TAB_LABELS, tabKeyOf } from '../features/create-trip/issues';
 import type { TabKey } from '../features/create-trip/issues';

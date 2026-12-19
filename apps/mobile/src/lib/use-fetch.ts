@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from './auth';
-import { cache } from './storage';
+import { api } from './api';
+import { cache } from '../storage/storage';
 
 /**
  * GET có lưu bản sao trên máy: mở app khi mất mạng vẫn có dữ liệu lần trước.

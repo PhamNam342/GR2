@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MqttTopics, type RoundStatusMessage } from '@tour/shared';
-import { realtime } from './realtime';
+import { realtime } from './mqtt-client';
 
 /**
  * Nghe mở / đóng Round của các Trip (topic `tour/{tripId}/round/+/status`, retained).

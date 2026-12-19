@@ -8,11 +8,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type {
-  MyTripItem,
   RoundSnapshotResponse,
   RoundTransitionResponse,
-  TripDetailResponse,
 } from '@tour/shared';
+import { actorOf } from '../../common/access/access-actor.js';
 import {
   CurrentUser,
   type JwtPayload,
@@ -20,12 +19,7 @@ import {
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
-import { RoundsService, type RoundActor } from './rounds.service.js';
-
-const actorOf = (user: JwtPayload): RoundActor => ({
-  userId: user.sub,
-  role: user.role === 'ADMIN' ? 'ADMIN' : 'GUIDE',
-});
+import { RoundsService } from './rounds.service.js';
 
 /** Mở / đóng Round và trạng thái điểm danh (README module rounds) */
 @Controller()
@@ -66,28 +60,5 @@ export class RoundsController {
     @CurrentUser() user: JwtPayload,
   ): Promise<RoundSnapshotResponse> {
     return this.rounds.snapshot(id, actorOf(user));
-  }
-
-  /** Chi tiết Trip: xe, Round, Guide theo Xe × Round */
-  @Get('trips/:id')
-  @Roles('ADMIN', 'GUIDE')
-  detail(
-    @Param('id') id: string,
-    @CurrentUser() user: JwtPayload,
-  ): Promise<TripDetailResponse> {
-    return this.rounds.tripDetail(id, actorOf(user));
-  }
-
-  /** App Guide: các Trip mình được phân công */
-  @Get('me/trips')
-  @Roles('GUIDE', 'ADMIN')
-  myTrips(@CurrentUser() user: JwtPayload): Promise<MyTripItem[]> {
-    return this.rounds.myTrips(user.sub);
-  }
-
-  @Get('trips/:id/rounds')
-  @Roles('ADMIN', 'GUIDE')
-  list(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
-    return this.rounds.listForTrip(id, actorOf(user));
   }
 }

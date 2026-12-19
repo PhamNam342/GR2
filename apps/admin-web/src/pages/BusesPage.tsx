@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bus,
@@ -7,115 +7,26 @@ import {
   ExternalLink,
   ImagePlus,
   Images,
-  Loader2,
-  Phone,
   RefreshCw,
   Search,
   SearchX,
-  Trash2,
-  Upload,
-  UserRound,
   X,
 } from 'lucide-react';
 import type { BusListItem, BusListResponse } from '@tour/shared';
-import { Chip, EmptyState, Notice, PageHeader, StatCard, type Tone } from '../components/ui';
-import { ApiError } from '../lib/api';
+import { Chip, EmptyState, Notice, PageHeader, StatCard } from '../components/ui';
+import { formatPlate, imageVariant, listBuses } from '../features/buses/api';
 import {
-  checkImageFile,
-  formatPlate,
-  imageVariant,
-  listBuses,
-  removeBusImage,
-  uploadBusImage,
-} from '../features/buses/api';
-import { formatPhone } from '../features/create-trip/format';
-import '../features/trip-detail/trip-detail.css';
+  type Filter,
+  TRIP_STATUS,
+  isActive,
+  inFilter,
+  type Group,
+  tripDates,
+  errorText,
+  groupByTrip,
+} from '../features/buses/bus-groups';
+import BusRow from '../features/buses/BusRow';
 import '../features/buses/buses.css';
-
-type TripRef = BusListItem['trips'][number];
-type TripStatus = TripRef['status'];
-type Filter = 'ACTIVE' | 'DONE' | 'ALL';
-
-const TRIP_STATUS: Record<TripStatus, { label: string; tone: Tone | 'info' }> = {
-  DRAFT: { label: 'Nháp', tone: 'neutral' },
-  READY: { label: 'Sắp diễn ra', tone: 'info' },
-  IN_PROGRESS: { label: 'Đang chạy', tone: 'success' },
-  COMPLETED: { label: 'Đã xong', tone: 'brand' },
-  CANCELLED: { label: 'Đã hủy', tone: 'danger' },
-};
-
-/** Thứ tự nhóm: đang chạy → sắp diễn ra (gần nhất trước) → đã xong (mới nhất trước) → nháp */
-const STATUS_ORDER: Record<TripStatus, number> = {
-  IN_PROGRESS: 0,
-  READY: 1,
-  COMPLETED: 2,
-  CANCELLED: 3,
-  DRAFT: 4,
-};
-
-const isActive = (s: TripStatus) => s === 'READY' || s === 'IN_PROGRESS';
-const inFilter = (s: TripStatus, f: Filter) =>
-  f === 'ALL' || (f === 'ACTIVE' ? isActive(s) : s === 'COMPLETED' || s === 'CANCELLED');
-
-interface Row {
-  bus: BusListItem;
-  /** null = xe chưa thuộc Trip nào */
-  trip: TripRef | null;
-}
-
-interface Group {
-  key: string;
-  trip: TripRef | null;
-  rows: Row[];
-}
-
-function vnDate(value: string | null): string {
-  if (!value) return '';
-  const [y, m, d] = value.split('-');
-  return `${d}/${m}/${y}`;
-}
-
-const tripDates = (t: TripRef) =>
-  t.startDate
-    ? t.endDate && t.endDate !== t.startDate
-      ? `${vnDate(t.startDate)} – ${vnDate(t.endDate)}`
-      : vnDate(t.startDate)
-    : 'Chưa đặt ngày';
-
-const errorText = (err: unknown) =>
-  err instanceof ApiError
-    ? err.status === 413
-      ? 'Ảnh quá 5 MB'
-      : err.message
-    : 'Không kết nối được máy chủ';
-
-/** Gom xe theo Trip (một xe có thể thuộc nhiều Trip → xuất hiện ở mỗi Trip) */
-function groupByTrip(items: BusListItem[]): Group[] {
-  const groups = new Map<string, Group>();
-  const unused: Row[] = [];
-  for (const bus of items) {
-    if (bus.trips.length === 0) unused.push({ bus, trip: null });
-    for (const trip of bus.trips) {
-      const g = groups.get(trip.tripId) ?? { key: trip.tripId, trip, rows: [] };
-      g.rows.push({ bus, trip });
-      groups.set(trip.tripId, g);
-    }
-  }
-  const sorted = [...groups.values()].sort((a, b) => {
-    const ta = a.trip as TripRef;
-    const tb = b.trip as TripRef;
-    const byStatus = STATUS_ORDER[ta.status] - STATUS_ORDER[tb.status];
-    if (byStatus) return byStatus;
-    const da = ta.startDate ?? '9999';
-    const db = tb.startDate ?? '9999';
-    return ta.status === 'COMPLETED' || ta.status === 'CANCELLED'
-      ? db.localeCompare(da)
-      : da.localeCompare(db);
-  });
-  sorted.forEach(g => g.rows.sort((a, b) => a.trip!.busCode.localeCompare(b.trip!.busCode)));
-  if (unused.length) sorted.push({ key: 'unused', trip: null, rows: unused });
-  return sorted;
-}
 
 /** Danh mục xe theo Trip – tải ảnh xe ngay trên từng dòng. Ảnh gắn theo biển số. */
 export default function BusesPage() {
@@ -443,190 +354,6 @@ export default function BusesPage() {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function BusRow({
-  row,
-  focused,
-  onChange,
-  onPreview,
-}: {
-  row: Row;
-  focused: boolean;
-  onChange: (bus: BusListItem) => void;
-  onPreview: () => void;
-}) {
-  const { bus, trip } = row;
-  const input = useRef<HTMLInputElement>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const [dragging, setDragging] = useState(false);
-  const [confirmRemove, setConfirmRemove] = useState(false);
-
-  useEffect(() => {
-    if (focused) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [focused]);
-
-  async function upload(file: File | undefined) {
-    if (!file || busy) return;
-    const invalid = checkImageFile(file);
-    if (invalid) return setProblem(invalid);
-    setBusy('upload');
-    setProblem(null);
-    try {
-      onChange(await uploadBusImage(bus.busId, file));
-    } catch (err) {
-      setProblem(errorText(err));
-    } finally {
-      setBusy(null);
-      if (input.current) input.current.value = '';
-    }
-  }
-
-  async function remove() {
-    setBusy('remove');
-    setProblem(null);
-    try {
-      onChange(await removeBusImage(bus.busId));
-      setConfirmRemove(false);
-    } catch (err) {
-      setProblem(errorText(err));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  const otherTrips = bus.trips.length - (trip ? 1 : 0);
-
-  return (
-    <div
-      ref={ref}
-      className={`bus-row${dragging ? ' is-dragging' : ''}${focused ? ' is-focused' : ''}`}
-      onDragOver={e => {
-        e.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={e => {
-        e.preventDefault();
-        setDragging(false);
-        void upload(e.dataTransfer.files[0]);
-      }}
-    >
-      {bus.imageUrl ? (
-        <button
-          type="button"
-          className="bus-row-thumb"
-          aria-label={`Xem ảnh xe ${formatPlate(bus.plate)}`}
-          onClick={onPreview}
-        >
-          <img src={imageVariant(bus.imageUrl, 'c_fill,w_144,h_108')} alt="" />
-          {busy === 'upload' && <Loader2 size={18} className="bus-spin bus-thumb-busy" />}
-        </button>
-      ) : (
-        <button
-          type="button"
-          className="bus-row-thumb is-empty"
-          aria-label={`Tải ảnh xe ${formatPlate(bus.plate)}`}
-          onClick={() => input.current?.click()}
-        >
-          {busy === 'upload' ? <Loader2 size={18} className="bus-spin" /> : <ImagePlus size={18} />}
-        </button>
-      )}
-
-      {trip && <span className="bus-code">{trip.busCode}</span>}
-
-      <div className="bus-row-main">
-        <div>
-          <span className="ui-strong">{formatPlate(bus.plate)}</span>
-          <span className="muted"> · {bus.capacity} chỗ</span>
-          {otherTrips > 0 && (
-            <span className="muted" title={bus.trips.map(t => t.code ?? t.name).join(', ')}>
-              {' '}
-              · dùng ở {otherTrips} Trip khác
-            </span>
-          )}
-        </div>
-        <div className="bus-row-sub">
-          {trip?.driverName || trip?.driverPhone ? (
-            <>
-              <UserRound size={14} /> Tài xế {trip.driverName ?? '(chưa có tên)'}
-              {trip.driverPhone && (
-                <a href={`tel:${trip.driverPhone}`} className="link-button">
-                  <Phone size={13} /> {formatPhone(trip.driverPhone)}
-                </a>
-              )}
-            </>
-          ) : trip ? (
-            <span className="muted">Chưa có thông tin tài xế</span>
-          ) : null}
-          {!bus.imageUrl && <span className="text-warning">· chưa có ảnh</span>}
-        </div>
-        {problem && <div className="text-danger bus-row-error">{problem}</div>}
-      </div>
-
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-        onChange={e => void upload(e.target.files?.[0])}
-      />
-      <div className="bus-row-actions">
-        {confirmRemove ? (
-          <>
-            <span className="muted">Xóa ảnh khỏi mọi Trip?</span>
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              disabled={Boolean(busy)}
-              onClick={() => void remove()}
-            >
-              {busy === 'remove' && <Loader2 size={16} className="bus-spin" />} Xóa
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={Boolean(busy)}
-              onClick={() => setConfirmRemove(false)}
-            >
-              Hủy
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={Boolean(busy)}
-              onClick={() => input.current?.click()}
-            >
-              {busy === 'upload' ? (
-                <Loader2 size={16} className="bus-spin" />
-              ) : bus.imageUrl ? (
-                <RefreshCw size={16} />
-              ) : (
-                <Upload size={16} />
-              )}
-              {bus.imageUrl ? 'Đổi ảnh' : 'Tải ảnh'}
-            </button>
-            {bus.imageUrl && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-icon btn-sm"
-                aria-label={`Xóa ảnh xe ${formatPlate(bus.plate)}`}
-                disabled={Boolean(busy)}
-                onClick={() => setConfirmRemove(true)}
-              >
-                <Trash2 size={16} />
-              </button>
-            )}
-          </>
-        )}
-      </div>
     </div>
   );
 }

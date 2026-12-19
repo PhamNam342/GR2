@@ -22,7 +22,7 @@ import {
   RoundStateService,
   type StatePatch,
 } from '../round-state/round-state.service.js';
-import { RoundsService } from './rounds.service.js';
+import { TripAccessService } from '../trips/access/trip-access.service.js';
 
 const COMMAND_TOPIC = /^tour\/([^/]+)\/round\/([^/]+)\/commands$/;
 
@@ -61,7 +61,7 @@ export class AttendanceCommandHandler implements OnModuleInit {
   constructor(
     private readonly mqtt: MqttService,
     private readonly state: RoundStateService,
-    private readonly rounds: RoundsService,
+    private readonly access: TripAccessService,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly tokenStore: TokenStoreService,
@@ -232,7 +232,7 @@ export class AttendanceCommandHandler implements OnModuleInit {
     }
     const role = user.role === 'ADMIN' ? 'ADMIN' : 'GUIDE';
     if (
-      !(await this.rounds.canAccessTrip(tripId, { userId: user.sub, role }))
+      !(await this.access.canAccessTrip(tripId, { userId: user.sub, role }))
     ) {
       throw new CommandRejected(
         'FORBIDDEN',

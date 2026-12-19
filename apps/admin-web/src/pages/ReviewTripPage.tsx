@@ -19,7 +19,7 @@ import { Card, Chip, Notice, PageHeader } from '../components/ui';
 import { initials } from '../components/ui/initials';
 import { ApiError } from '../lib/api';
 import { createTrip, previewSheet } from '../features/create-trip/api';
-import { formatDateTime, formatPhone } from '../features/create-trip/format';
+import { formatDateTime, formatPhone } from '../lib/format';
 import { checkReview } from '../features/create-trip/review-checks';
 import CreatedAccountsPanel from '../features/create-trip/CreatedAccountsPanel';
 import IssueList from '../features/create-trip/IssueList';

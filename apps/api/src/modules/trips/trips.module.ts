@@ -12,6 +12,9 @@ import {
 } from '../../database/entities/index.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { SheetsModule } from '../sheets/sheets.module.js';
+import { TripAccessModule } from './access/trip-access.module.js';
+import { TripQueryController } from './trip-query.controller.js';
+import { TripQueryService } from './trip-query.service.js';
 import { TripSheetService } from './trip-sheet.service.js';
 import { TripsController } from './trips.controller.js';
 import { TripsService } from './trips.service.js';
@@ -35,8 +38,9 @@ import { TripsService } from './trips.service.js';
     ]),
     AuthModule,
     SheetsModule,
+    TripAccessModule,
   ],
-  controllers: [TripsController],
-  providers: [TripsService, TripSheetService],
+  controllers: [TripsController, TripQueryController],
+  providers: [TripsService, TripSheetService, TripQueryService],
 })
 export class TripsModule {}

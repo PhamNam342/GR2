@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { SheetIssueSeverity } from '@tour/shared';
-import { columnLetter } from './format';
+import { columnLetter } from '../../lib/format';
 import { rowKey } from './issues';
 
 export interface GridColumn<T> {

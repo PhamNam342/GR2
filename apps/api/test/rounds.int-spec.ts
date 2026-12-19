@@ -16,7 +16,7 @@ import {
 } from '@tour/shared';
 import type { RedisService } from '../src/common/redis/redis.service.js';
 import { PasswordUtil } from '../src/common/utils/password.util.js';
-import { AttendanceCommandHandler } from '../src/modules/rounds/attendance-command.handler.js';
+import { AttendanceCommandHandler } from '../src/modules/attendance/attendance-command.handler.js';
 import { RoundSchedulerService } from '../src/modules/rounds/round-scheduler.service.js';
 import { MqttService } from '../src/modules/realtime/mqtt.service.js';
 import { sampleCreateTripRequest } from '../src/modules/trips/__fixtures__/create-trip-request.js';

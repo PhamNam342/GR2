@@ -1,6 +1,6 @@
 # Cấu trúc dự án – Real-time Tour Management & Attendance System
 
-Tài liệu này giúp bạn bắt đầu code ngay: cây thư mục monorepo, vai trò từng module, hợp đồng giữa các thành phần (REST, MQTT, Redis), cấu hình chạy cục bộ và **cân bằng tải**. Các mục ghi _(đề xuất)_ là gợi ý của mình, bạn có thể đổi; các mục còn lại bám theo thiết kế đã thống nhất.
+Tài liệu này giúp bạn bắt đầu code ngay: cây thư mục monorepo, vai trò từng module, hợp đồng giữa các thành phần (REST, MQTT, Redis), cấu hình chạy cục bộ và **cân bằng tải**. Mục ghi _(GĐx – chưa có)_ là phần sẽ làm ở giai đoạn sau; các mục còn lại khớp với code hiện tại.
 
 Đối chiếu với kế hoạch: mỗi module có ghi mã công việc trong file Excel `tour-attendance-ke-hoach-thuc-hien.xlsx` (ví dụ T041).
 
@@ -13,55 +13,61 @@ Công cụ: **pnpm workspaces** _(đề xuất)_. Mỗi ứng dụng là một p
 ```text
 tour-attendance/
 ├─ apps/
-│  ├─ api/                         # NestJS – Coordinator duy nhất (GĐ1 trở đi)
+│  ├─ api/                         # NestJS – Coordinator duy nhất
 │  │  ├─ src/
-│  │  │  ├─ main.ts
-│  │  │  ├─ app.module.ts
+│  │  │  ├─ main.ts, app.module.ts, app.setup.ts
 │  │  │  ├─ config/                # đọc và kiểm tra biến môi trường
-│  │  │  ├─ common/                # guards, filters, interceptors, decorators
-│  │  │  ├─ database/              # kết nối PostgreSQL, migrations/, seeds/
+│  │  │  ├─ common/
+│  │  │  │  ├─ access/             # AccessActor, lỗi ROUND_NOT_FOUND / ROUND_FORBIDDEN dùng chung
+│  │  │  │  ├─ decorators/, guards/ # JWT, RBAC, reauth
+│  │  │  │  ├─ rate-limit/, redis/
+│  │  │  │  └─ utils/              # cookie, duration, password, uuid
+│  │  │  ├─ database/              # kết nối PostgreSQL, entities/, migrations/
 │  │  │  └─ modules/
-│  │  │     ├─ auth/               # đăng nhập, JWT, refresh token, RBAC
-│  │  │     ├─ users/              # users, roles, hồ sơ, user_settings
-│  │  │     ├─ catalog/            # buses, passengers (danh mục dùng lại)
-│  │  │     ├─ trips/              # trips, trip_buses, trip_passengers
-│  │  │     ├─ rounds/             # rounds, round_bus_guides, mở Round
-│  │  │     ├─ attendance/         # Coordinator: nhận lệnh, kiểm tra, quyết định State
+│  │  │     ├─ auth/               # đăng nhập, JWT, refresh token (Redis), reauth
+│  │  │     ├─ users/              # users, roles
+│  │  │     ├─ trips/              # tạo / nháp Trip (Admin); trip-query: xem Trip (Admin + Guide)
+│  │  │     │  └─ access/          # TripAccessService – Guide có thuộc Trip không
+│  │  │     ├─ buses/              # danh mục xe, ảnh xe (Cloudinary / thư mục uploads)
+│  │  │     ├─ rounds/             # vòng đời Round: mở, đóng, lịch tự mở, snapshot
+│  │  │     ├─ attendance/         # Coordinator: nhận lệnh MQTT, kiểm tra, áp State (Redis)
 │  │  │     ├─ round-state/        # Redis: State, buffer Event, script Lua
-│  │  │     ├─ realtime/           # MQTT: publish, subscribe, xác thực
-│  │  │     ├─ sheets/             # xem trước import, webhook, hàng đợi đồng bộ
 │  │  │     ├─ backup/             # đóng Round: ghi round_attendance, round_events
-│  │  │     ├─ stats/              # View và truy vấn thống kê
-│  │  │     ├─ notifications/      # thông báo Conflict, đi nhầm xe, Round mở/đóng
-│  │  │     └─ health/             # /health/live, /health/ready
-│  │  ├─ test/                     # integration và e2e
+│  │  │     ├─ realtime/           # MQTT: publish, subscribe
+│  │  │     ├─ sheets/             # đọc / ghi Google Sheet, xem trước import
+│  │  │     ├─ health/             # /health/live, /health/ready
+│  │  │     ├─ stats/              # (GĐ14 – chưa có) View và truy vấn thống kê
+│  │  │     └─ notifications/      # (GĐ10–12 – chưa có) thông báo Conflict, đi nhầm xe
+│  │  ├─ test/                     # integration (*.int-spec.ts) và e2e
 │  │  └─ Dockerfile
-│  ├─ admin-web/                   # React + TypeScript + Vite (đề xuất)
+│  ├─ admin-web/                   # React + TypeScript + Vite
 │  │  └─ src/
-│  │     ├─ app/                   # router, layout (Sidebar, Top bar)
-│  │     ├─ pages/                 # trips, passengers, buses, accounts, settings, profile
-│  │     ├─ features/              # create-trip (4 bước), round-monitor, sheet-import
-│  │     ├─ components/            # Button, Field, Chip, Table, Modal, Toast (theo Design system)
-│  │     └─ lib/                   # api client, auth, mqtt-ws (theo dõi realtime, tùy chọn)
-│  └─ mobile/                      # React Native – app Tour Guide
+│  │     ├─ app/                   # bảng route
+│  │     ├─ pages/                 # mỗi route một page, mỏng
+│  │     ├─ features/              # create-trip (+ manual/), trip-detail, buses, trips-list
+│  │     ├─ components/            # AdminLayout, Sidebar, TopBar, ui/ (Design system)
+│  │     ├─ lib/                   # api client, realtime (MQTT WebSocket), format
+│  │     └─ styles/                # admin-ui.css (dùng chung), landing, login
+│  └─ mobile/                      # React Native (Expo Router) – app Tour Guide
 │     └─ src/
-│        ├─ app/                   # navigation, tab bar (Trip, Điểm danh, Hành khách, Tôi)
-│        ├─ screens/               # Login, TripHome, Attendance, Passengers, Me, Profile, Settings
-│        ├─ features/              # attendance-table, confirm-other-bus, offline-banner
-│        ├─ storage/               # SQLite: snapshot, outbox
-│        ├─ realtime/              # MQTT client, áp Event theo version
-│        └─ lib/                   # api client, auth
+│        ├─ app/                   # route; mỗi file chỉ re-export màn hình từ features/
+│        ├─ features/              # auth, trips, attendance (RoundScreen + components/)
+│        ├─ realtime/              # MQTT client, trạng thái Round
+│        ├─ storage/               # SecureStore + cache; (GĐ8) SQLite snapshot, outbox
+│        ├─ components/            # ui dùng chung
+│        └─ lib/                   # api (phiên + REST), config, theme, use-fetch
 ├─ packages/
 │  └─ shared/                      # dùng chung cho api, admin-web, mobile
 │     └─ src/
-│        ├─ events.ts              # kiểu Event điểm danh (mục 4.3)
+│        ├─ events.ts              # kiểu Event / REST response
 │        ├─ topics.ts              # tên topic MQTT
 │        ├─ redis-keys.ts          # hàm sinh khóa Redis
-│        ├─ enums.ts               # AttendanceStatus, RoundStatus, EventResult...
-│        └─ validators.ts          # schema kiểm tra dữ liệu (zod, đề xuất)
-├─ apps-script/                    # Google Apps Script (quản lý bằng clasp)
-│  ├─ src/{onEdit.ts,readSheet.ts,pushToSheet.ts,config.ts}
-│  └─ appsscript.json
+│        ├─ enums.ts               # trạng thái, nhãn, countByStatus
+│        ├─ sheet-import.ts        # dữ liệu import từ Sheet
+│        └─ validators.ts          # schema kiểm tra dữ liệu (zod)
+├─ apps-script/
+│  ├─ create-trip-sheet/Code.gs    # Web app tạo Google Sheet cho Trip nhập thủ công (đang dùng)
+│  └─ src/, appsscript.json        # (GĐ4 – khung) đồng bộ hai chiều Sheet ↔ NestJS qua clasp
 ├─ infra/
 │  ├─ docker-compose.yml           # PostgreSQL, Redis, EMQX (chạy khi code)
 │  ├─ docker-compose.scale.yml     # thêm api x2 và nginx (cân bằng tải)
@@ -69,15 +75,19 @@ tour-attendance/
 │  ├─ postgres/init.sql
 │  └─ redis/redis.conf             # bật AOF
 ├─ scripts/
-│  └─ simulate-clients.ts          # giả lập nhiều Guide cùng điểm danh (kiểm thử đồng thời)
-├─ docs/                           # tài liệu thiết kế, openapi.yaml, adr/ (quyết định kiến trúc)
+│  ├─ simulate-clients.ts          # giả lập nhiều Guide cùng điểm danh (kiểm thử đồng thời)
+│  ├─ check-*.mjs, migration-*.mjs, reset-db.mjs
+│  └─ legacy/setup_v2.sh           # script khởi tạo monorepo ban đầu (chỉ để tham khảo)
+├─ docs/                           # tài liệu thiết kế, kế hoạch (xlsx), mẫu Sheet
 ├─ .github/workflows/ci.yml        # lint, test, build (T016)
 ├─ .env.example
-├─ package.json
-├─ pnpm-workspace.yaml
-├─ tsconfig.base.json
+├─ package.json, pnpm-workspace.yaml, tsconfig.base.json
 └─ README.md
 ```
+
+> Cập nhật 12/2026 theo code thật. Nguyên tắc: chia theo nghiệp vụ; phụ thuộc một chiều
+> (`attendance`, `rounds` → `trips/access`; `trips` không phụ thuộc ngược); file route / page mỏng;
+> không tạo thư mục trước khi có code.
 
 ---
 

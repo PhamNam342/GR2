@@ -16,17 +16,18 @@ pnpm dev:mobile              # = expo start trong apps/mobile
 
 ### Cấu trúc
 
-| Đường dẫn                     | Vai trò                                                              |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `src/app/_layout.tsx`         | Stack + chặn màn khi chưa đăng nhập (`Stack.Protected`)              |
-| `src/app/sign-in.tsx`         | Đăng nhập                                                            |
-| `src/app/index.tsx`           | Chuyến của tôi (`GET /api/me/trips`), nút vào nhanh Round đang mở    |
-| `src/app/trip/[tripId].tsx`   | Các Round, xe mình phụ trách, Guide các xe                           |
-| `src/app/round/[roundId].tsx` | **Bảng điểm danh**                                                   |
-| `src/lib/auth.tsx`            | Phiên đăng nhập (SecureStore), tự làm mới access token               |
-| `src/lib/realtime.ts`         | Một kết nối MQTT qua WebSocket, gửi lệnh kèm token (user property)   |
-| `src/lib/use-round.ts`        | Snapshot + Event realtime + outbox offline của một Round             |
-| `src/lib/attendance-logic.ts` | Logic thuần: áp lệnh chờ lên trạng thái, nhận Event, phát hiện bỏ lỡ |
+| Đường dẫn                                     | Vai trò                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| `src/app/`                                    | Route (Expo Router); mỗi file chỉ re-export màn hình trong features/ |
+| `src/features/auth/`                          | Đăng nhập, AuthProvider                                              |
+| `src/features/trips/`                         | Chuyến của tôi, chi tiết Trip                                        |
+| `src/features/attendance/RoundScreen.tsx`     | **Bảng điểm danh**                                                   |
+| `src/features/attendance/use-round.ts`        | Snapshot + Event realtime + outbox offline của một Round             |
+| `src/features/attendance/attendance-logic.ts` | Logic thuần: áp lệnh chờ lên trạng thái, nhận Event, phát hiện bỏ lỡ |
+| `src/lib/api.ts`                              | Phiên đăng nhập (SecureStore), tự làm mới access token, gọi REST     |
+| `src/realtime/mqtt-client.ts`                 | Một kết nối MQTT qua WebSocket, gửi lệnh kèm token (user property)   |
+
+Chi tiết: mục 3.
 
 ### Bảng điểm danh
 
@@ -125,30 +126,32 @@ pnpm dev:mobile              # = expo start trong apps/mobile
 
 ```text
 apps/mobile/src/
-├── app/                       # Cấu hình Navigation (React Navigation / Expo Router)
-│   ├── Navigation.tsx         # Điều hướng giữa màn hình Login và Tab Bar chính
-│   └── TabBar.tsx             # 4 Tab chính: Chuyến đi, Điểm danh, Hành khách, Tôi
-├── screens/                   # Các màn hình chính của ứng dụng:
-│   ├── LoginScreen.tsx        # Màn hình đăng nhập tài khoản Guide
-│   ├── TripHomeScreen.tsx     # Xem chuyến đi hiện tại, chọn Round đang mở
-│   ├── AttendanceScreen.tsx   # Màn hình điểm danh chính (danh sách khách theo xe)
-│   ├── PassengersScreen.tsx   # Toàn bộ danh sách khách trong đoàn (hỗ trợ tìm kiếm)
-│   ├── MeScreen.tsx           # Thông tin tài khoản Guide, đổi mật khẩu
-│   └── SettingsScreen.tsx     # Cài đặt ứng dụng, tùy chọn đồng bộ offline
-├── features/                  # Các module tính năng chuyên biệt:
-│   ├── attendance-table/      # Danh sách hành khách có nút tick, nút gọi SĐT, ghi chú
-│   ├── confirm-other-bus/     # Modal xác nhận khi đón khách của xe khác
-│   └── offline-banner/        # Thanh thông báo màu vàng khi thiết bị đang ở chế độ Offline
-├── storage/                   # Quản lý dữ liệu cục bộ (SQLite / Local Storage):
-│   ├── db.ts                  # Khởi tạo kết nối SQLite database
-│   ├── snapshot-repo.ts       # Đọc/ghi Snapshot trạng thái Round hiện tại
-│   └── outbox-repo.ts         # Quản lý hàng đợi Outbox gửi lại khi có mạng
-├── realtime/                  # Kết nối và xử lý Realtime:
-│   ├── mqtt-manager.ts        # Quản lý kết nối MQTT Client, tự động Reconnect
-│   └── event-reconciler.ts    # So khớp version và áp dụng delta event vào Snapshot
-└── lib/                       # Tiện ích bổ trợ:
-    ├── api.ts                 # Gọi REST API (Đăng nhập, Tải snapshot ban đầu)
-    └── auth.ts                # Lưu trữ JWT token bảo mật trong SecureStore
+├── app/                        # Expo Router – mỗi file là một route, chỉ re-export màn hình
+│   ├── _layout.tsx             # Stack + chặn màn khi chưa đăng nhập (Stack.Protected)
+│   ├── index.tsx               # → features/trips/MyTripsScreen
+│   ├── sign-in.tsx             # → features/auth/SignInScreen
+│   ├── trip/[tripId].tsx       # → features/trips/TripScreen
+│   └── round/[roundId].tsx     # → features/attendance/RoundScreen
+├── features/
+│   ├── auth/                   # SignInScreen, AuthProvider (trạng thái đăng nhập cho UI)
+│   ├── trips/                  # MyTripsScreen (GET /api/me/trips), TripScreen (Round, xe, Guide)
+│   └── attendance/             # Bảng điểm danh
+│       ├── RoundScreen.tsx
+│       ├── components/         # SyncBadge, Stat, PassengerRow, ActionMenu (menu nhấn giữ)
+│       ├── round.styles.ts
+│       ├── use-round.ts        # Snapshot + Event realtime + outbox offline của một Round
+│       └── attendance-logic.ts # Logic thuần: áp lệnh chờ, nhận Event, phát hiện bỏ lỡ
+├── realtime/
+│   ├── mqtt-client.ts          # Một kết nối MQTT qua WebSocket, gửi lệnh kèm token
+│   └── use-trip-status.ts      # Trạng thái Round (retained) của một Trip
+├── storage/
+│   └── storage.ts              # SecureStore (phiên) + cache; GĐ8 thêm SQLite snapshot / outbox
+├── components/ui.tsx           # Chip, Card, Button, Banner, EmptyState
+└── lib/
+    ├── api.ts                  # Phiên đăng nhập + gọi REST, tự làm mới token (không phụ thuộc React)
+    ├── config.ts               # API_URL, MQTT_WS_URL
+    ├── theme.ts
+    └── use-fetch.ts            # Tải + cache dữ liệu màn hình
 ```
 
 ---

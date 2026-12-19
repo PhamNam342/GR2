@@ -12,6 +12,7 @@ import { SheetsModule } from './modules/sheets/sheets.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RoundsModule } from './modules/rounds/rounds.module.js';
+import { AttendanceModule } from './modules/attendance/attendance.module.js';
 import { BusesModule } from './modules/buses/buses.module.js';
 
 @Module({
@@ -33,6 +34,7 @@ import { BusesModule } from './modules/buses/buses.module.js';
     TripsModule,
     RealtimeModule,
     RoundsModule,
+    AttendanceModule,
     BusesModule,
   ],
 })

@@ -570,12 +570,6 @@
   border: 1px solid var(--c-border);
 }
 
-.table-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .local-issues {
   display: flex;
   flex-direction: column;

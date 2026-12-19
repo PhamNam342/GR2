@@ -2,24 +2,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as Crypto from 'expo-crypto';
 import {
   MqttTopics,
+  countByStatus,
   type AttendanceCommand,
   type AttendanceEventMessage,
   type AttendanceStatus,
   type RoundSnapshotResponse,
   type RoundStatusMessage,
 } from '@tour/shared';
-import { api, currentUser } from './auth';
+import { api, currentUser } from '../../lib/api';
 import {
   REJECT_REASON,
   applyEvent,
-  countOf,
   missedEvents,
   viewOf,
   type RoundData,
   type ViewPassenger,
 } from './attendance-logic';
-import { realtime, type ConnectionState } from './realtime';
-import { cache } from './storage';
+import { realtime, type ConnectionState } from '../../realtime/mqtt-client';
+import { cache } from '../../storage/storage';
 
 export type MarkInput =
   | { status: AttendanceStatus; excuseReason?: string; actualTripBusId?: string | null }
@@ -199,7 +199,7 @@ export function useRound(tripId: string, roundId: string) {
   return {
     snapshot: data.snapshot,
     passengers,
-    counts: countOf(passengers),
+    counts: countByStatus(passengers),
     pendingCount: data.pending.length,
     connection,
     loading,
